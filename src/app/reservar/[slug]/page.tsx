@@ -106,7 +106,7 @@ export default async function PublicBookingPage({ params }: BookingPageProps) {
       .order('price', { ascending: true }),
     supabase
       .from('organization_members')
-      .select('id, full_name, nickname, specialties')
+      .select('id, full_name, nickname, specialties, avatar_url, portrait_url, role')
       .eq('organization_id', org.id)
       .eq('is_active', true),
   ])
@@ -401,8 +401,16 @@ export default async function PublicBookingPage({ params }: BookingPageProps) {
                       key={barber.id}
                       className="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-neutral-950 border border-white/[0.06]"
                     >
-                      <span className="w-6 h-6 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-400 font-bold text-[11px] flex items-center justify-center shrink-0">
-                        {barber.full_name.charAt(0)}
+                      <span className="w-6 h-6 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-400 font-bold text-[11px] flex items-center justify-center shrink-0 overflow-hidden">
+                        {barber.avatar_url || barber.portrait_url ? (
+                          <img
+                            src={barber.avatar_url || barber.portrait_url || ''}
+                            alt={barber.full_name}
+                            className="w-full h-full object-cover object-top"
+                          />
+                        ) : (
+                          barber.full_name.charAt(0)
+                        )}
                       </span>
                       <span className="text-xs font-medium text-neutral-200">
                         {barber.nickname || barber.full_name}

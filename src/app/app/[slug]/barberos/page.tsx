@@ -1,7 +1,7 @@
 import { getTenantAuthContext } from '@/lib/tenant'
 import { createClient } from '@/lib/supabase/server'
 import BarbersClient from '@/components/barbers/BarbersClient'
-import type { OrganizationMember, BarberSchedule } from '@/types/database.types'
+import type { OrganizationMember, BarberSchedule, CloudinarySettings } from '@/types/database.types'
 
 interface BarberosPageProps {
   params: Promise<{ slug: string }>
@@ -25,10 +25,14 @@ export default async function BarberosPage({ params }: BarberosPageProps) {
     .select('*')
     .eq('organization_id', org.id)
 
+  const orgSettings = (org.settings as Record<string, any>) || {}
+  const cloudinarySettings = (orgSettings.cloudinary_settings as CloudinarySettings | null) || null
+
   return (
     <BarbersClient
       initialMembers={(members || []) as unknown as OrganizationMember[]}
       schedules={(schedules || []) as unknown as BarberSchedule[]}
+      cloudinarySettings={cloudinarySettings}
       organizationId={org.id}
       slug={slug}
     />

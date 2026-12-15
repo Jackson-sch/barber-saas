@@ -227,6 +227,7 @@ export interface Database {
           nickname: string | null
           phone: string | null
           avatar_url: string | null
+          portrait_url: string | null
           specialties: string[]
           commission_rate: number
           is_active: boolean
@@ -243,6 +244,7 @@ export interface Database {
           nickname?: string | null
           phone?: string | null
           avatar_url?: string | null
+          portrait_url?: string | null
           specialties?: string[]
           commission_rate?: number
           is_active?: boolean
@@ -259,6 +261,7 @@ export interface Database {
           nickname?: string | null
           phone?: string | null
           avatar_url?: string | null
+          portrait_url?: string | null
           specialties?: string[]
           commission_rate?: number
           is_active?: boolean

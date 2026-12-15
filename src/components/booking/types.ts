@@ -11,6 +11,9 @@ export interface BookingBarber {
   full_name: string
   nickname: string | null
   specialties: string[]
+  avatar_url?: string | null
+  portrait_url?: string | null
+  role?: string | null
 }
 
 export interface ManualPaymentSettings {

@@ -100,6 +100,7 @@ CREATE TABLE IF NOT EXISTS public.organization_members (
     nickname TEXT,
     phone TEXT,
     avatar_url TEXT,
+    portrait_url TEXT,
     specialties TEXT[] DEFAULT '{}',
     commission_rate NUMERIC(5,2) DEFAULT 40.00,
     is_active BOOLEAN DEFAULT true,

@@ -1,6 +1,8 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
+import { useRouter } from 'next/navigation'
+import { toast } from 'sonner'
 import {
   X,
   Loader2,
@@ -13,15 +15,22 @@ import {
   Lock,
   CheckCircle2,
   Crown,
+  Camera,
+  Upload,
+  Trash2,
+  Sparkles,
+  Image as ImageIcon,
 } from 'lucide-react'
+import { uploadImageWithCloudinary } from '@/lib/cloudinary'
 import { createBarberAction, updateBarberAction, type BarberInput } from '@/actions/barbers'
-import type { OrganizationMember } from '@/types/database.types'
+import type { OrganizationMember, CloudinarySettings } from '@/types/database.types'
 
 interface BarberFormModalProps {
   isOpen: boolean
   onClose: () => void
   member?: OrganizationMember | null
   activeMembersCount?: number
+  cloudinarySettings?: CloudinarySettings | null
   organizationId: string
   slug: string
 }
@@ -47,9 +56,14 @@ export default function BarberFormModal({
   onClose,
   member,
   activeMembersCount = 1,
+  cloudinarySettings,
   organizationId,
   slug,
 }: BarberFormModalProps) {
+  const router = useRouter()
+  const avatarInputRef = useRef<HTMLInputElement | null>(null)
+  const portraitInputRef = useRef<HTMLInputElement | null>(null)
+
   const [fullName, setFullName] = useState('')
   const [nickname, setNickname] = useState('')
   const [phone, setPhone] = useState('')
@@ -57,6 +71,9 @@ export default function BarberFormModal({
   const [commissionRate, setCommissionRate] = useState('40')
   const [specialtiesText, setSpecialtiesText] = useState('')
   const [isActive, setIsActive] = useState(true)
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(null)
+  const [portraitUrl, setPortraitUrl] = useState<string | null>(null)
+  const [uploadingSlot, setUploadingSlot] = useState<'avatar' | 'portrait' | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -73,6 +90,8 @@ export default function BarberFormModal({
       setCommissionRate(String(member.commission_rate))
       setSpecialtiesText((member.specialties || []).join(', '))
       setIsActive(member.role === 'OWNER' ? true : member.is_active)
+      setAvatarUrl(member.avatar_url || null)
+      setPortraitUrl(member.portrait_url || null)
     } else {
       setFullName('')
       setNickname('')
@@ -81,11 +100,69 @@ export default function BarberFormModal({
       setCommissionRate('40')
       setSpecialtiesText('Low Fade, Arreglo de Barba, Corte Clásico')
       setIsActive(true)
+      setAvatarUrl(null)
+      setPortraitUrl(null)
     }
+    setUploadingSlot(null)
     setError(null)
   }, [member, isOpen])
 
   if (!isOpen) return null
+
+  async function handlePhotoUpload(
+    slot: 'avatar' | 'portrait',
+    e: React.ChangeEvent<HTMLInputElement>
+  ) {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file) return
+
+    const allowedTypes = ['image/png', 'image/jpeg', 'image/webp']
+    if (!allowedTypes.includes(file.type)) {
+      setError('Formato no soportado. Usa imágenes PNG, JPG o WEBP.')
+      return
+    }
+    if (file.size > 8 * 1024 * 1024) {
+      setError('La imagen no debe superar los 8MB.')
+      return
+    }
+
+    setError(null)
+    setUploadingSlot(slot)
+    try {
+      const result = await uploadImageWithCloudinary({
+        file,
+        settings: cloudinarySettings,
+        subFolder: slot === 'avatar' ? 'barbers/avatars' : 'barbers/portraits',
+        maxDim: slot === 'avatar' ? 600 : 1100,
+        preserveTransparency: true,
+      })
+
+      if (slot === 'avatar') {
+        setAvatarUrl(result.url)
+      } else {
+        setPortraitUrl(result.url)
+      }
+
+      if (result.provider === 'CLOUDINARY') {
+        toast.success(
+          slot === 'avatar'
+            ? 'Foto de perfil subida a Cloudinary.'
+            : 'Foto de cartelera subida a Cloudinary.'
+        )
+      } else {
+        toast.success(
+          slot === 'avatar'
+            ? 'Foto de perfil optimizada lista para guardar.'
+            : 'Foto de cartelera optimizada lista para guardar.'
+        )
+      }
+    } catch {
+      setError('No se pudo procesar la imagen seleccionada.')
+    } finally {
+      setUploadingSlot(null)
+    }
+  }
 
   function toggleSpecialtyPreset(preset: string) {
     const current = specialtiesText
@@ -115,6 +192,8 @@ export default function BarberFormModal({
       full_name: fullName,
       nickname: nickname || null,
       phone: phone || null,
+      avatar_url: avatarUrl,
+      portrait_url: portraitUrl,
       role: isOwnerMember ? 'OWNER' : role,
       commission_rate: parseFloat(commissionRate) || 0,
       specialties,
@@ -129,6 +208,8 @@ export default function BarberFormModal({
       setLoading(false)
     } else {
       setLoading(false)
+      toast.success(member ? 'Perfil del especialista actualizado.' : 'Especialista registrado.')
+      router.refresh()
       onClose()
     }
   }
@@ -138,13 +219,16 @@ export default function BarberFormModal({
     .map((s) => s.trim().toLowerCase())
     .filter(Boolean)
 
+  const previewHeroImage = portraitUrl || avatarUrl
+  const previewInitial = (nickname || fullName || 'B').trim().charAt(0).toUpperCase() || 'B'
+
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-2xl bg-[#0D0E15] border border-white/[0.1] rounded-3xl p-6 sm:p-7 shadow-2xl relative max-h-[92vh] overflow-y-auto"
+        className="w-full max-w-3xl bg-[#0D0E15] border border-white/[0.1] rounded-3xl p-6 sm:p-7 shadow-2xl relative max-h-[92vh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Cabecera */}
@@ -179,6 +263,215 @@ export default function BarberFormModal({
         )}
 
         <form onSubmit={handleSubmit} className="mt-5 space-y-5">
+          {/* Bloque Estudio Visual: Foto Perfil + Foto Cartelera + Live Preview */}
+          <div className="rounded-2xl bg-[#090A0E] border border-white/[0.08] p-4">
+            <div className="flex items-center justify-between gap-2 mb-3">
+              <div className="flex items-center gap-2">
+                <Camera className="w-4 h-4 text-amber-400" />
+                <span className="text-xs font-semibold text-white uppercase tracking-wider">
+                  Identidad Visual &amp; Cartelera
+                </span>
+              </div>
+              <span className="text-[10px] font-mono text-neutral-400">
+                PNG / JPG / WEBP · Máx. 8MB
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-stretch">
+              {/* Controles de subida (7 cols) */}
+              <div className="sm:col-span-7 flex flex-col justify-between gap-3">
+                {/* 1. Foto de Perfil (avatar_url) */}
+                <div className="p-3 rounded-xl bg-[#0D0E15] border border-white/[0.07] flex items-center gap-3">
+                  <div className="w-14 h-14 rounded-xl bg-neutral-900 border border-white/10 overflow-hidden flex items-center justify-center shrink-0">
+                    {avatarUrl ? (
+                      <img
+                        src={avatarUrl}
+                        alt="Foto de perfil"
+                        className="w-full h-full object-cover object-top"
+                      />
+                    ) : (
+                      <User className="w-6 h-6 text-neutral-600" />
+                    )}
+                  </div>
+
+                  <div className="flex-1 min-w-0">
+                    <span className="text-xs font-bold text-white block">Foto de Perfil</span>
+                    <p className="text-[11px] text-neutral-400 leading-snug mt-0.5">
+                      Rostro para panel, agenda y miniaturas
+                    </p>
+                    <div className="flex items-center gap-1.5 mt-2">
+                      <input
+                        ref={avatarInputRef}
+                        type="file"
+                        accept="image/png,image/jpeg,image/webp"
+                        className="hidden"
+                        onChange={(e) => handlePhotoUpload('avatar', e)}
+                      />
+                      <button
+                        type="button"
+                        disabled={uploadingSlot !== null}
+                        onClick={() => avatarInputRef.current?.click()}
+                        className="px-2.5 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 text-[11px] font-semibold inline-flex items-center gap-1.5 transition disabled:opacity-50 cursor-pointer"
+                      >
+                        {uploadingSlot === 'avatar' ? (
+                          <Loader2 className="w-3 h-3 animate-spin" />
+                        ) : (
+                          <Upload className="w-3 h-3" />
+                        )}
+                        <span>{avatarUrl ? 'Cambiar' : 'Subir'}</span>
+                      </button>
+                      {avatarUrl && (
+                        <button
+                          type="button"
+                          disabled={uploadingSlot !== null}
+                          onClick={() => setAvatarUrl(null)}
+                          aria-label="Quitar foto de perfil"
+                          className="p-1.5 rounded-lg bg-white/[0.04] hover:bg-red-500/15 border border-white/[0.08] hover:border-red-500/30 text-neutral-400 hover:text-red-400 transition cursor-pointer"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                {/* 2. Foto Cartelera Opcional (portrait_url) */}
+                <div className="p-3 rounded-xl bg-[#0D0E15] border border-white/[0.07] flex items-center gap-3">
+                  <div className="w-14 h-[72px] rounded-xl bg-[#07080C] border border-amber-500/20 overflow-hidden flex items-center justify-center shrink-0">
+                    {portraitUrl ? (
+                      <img
+                        src={portraitUrl}
+                        alt="Foto cartelera"
+                        className="w-full h-full object-contain object-bottom"
+                      />
+                    ) : (
+                      <ImageIcon className="w-5 h-5 text-neutral-600" />
+                    )}
+                  </div>
+
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <span className="text-xs font-bold text-white">Foto Cartelera</span>
+                      <span className="px-1.5 py-0.5 rounded bg-amber-500/15 border border-amber-500/30 text-amber-300 text-[9px] font-mono font-semibold uppercase">
+                        PNG sin fondo
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-neutral-400 leading-snug mt-0.5">
+                      Medio cuerpo para /reservar. Si no se sube, usa la foto de perfil.
+                    </p>
+                    <div className="flex items-center gap-1.5 mt-2">
+                      <input
+                        ref={portraitInputRef}
+                        type="file"
+                        accept="image/png,image/jpeg,image/webp"
+                        className="hidden"
+                        onChange={(e) => handlePhotoUpload('portrait', e)}
+                      />
+                      <button
+                        type="button"
+                        disabled={uploadingSlot !== null}
+                        onClick={() => portraitInputRef.current?.click()}
+                        className="px-2.5 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 text-[11px] font-semibold inline-flex items-center gap-1.5 transition disabled:opacity-50 cursor-pointer"
+                      >
+                        {uploadingSlot === 'portrait' ? (
+                          <Loader2 className="w-3 h-3 animate-spin" />
+                        ) : (
+                          <Upload className="w-3 h-3" />
+                        )}
+                        <span>{portraitUrl ? 'Cambiar' : 'Subir'}</span>
+                      </button>
+                      {portraitUrl && (
+                        <button
+                          type="button"
+                          disabled={uploadingSlot !== null}
+                          onClick={() => setPortraitUrl(null)}
+                          aria-label="Quitar foto de cartelera"
+                          className="p-1.5 rounded-lg bg-white/[0.04] hover:bg-red-500/15 border border-white/[0.08] hover:border-red-500/30 text-neutral-400 hover:text-red-400 transition cursor-pointer"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Vista previa en vivo estilo La Velada (5 cols) */}
+              <div className="sm:col-span-5 rounded-2xl bg-gradient-to-br from-[#161412] via-[#0B0C12] to-[#07080C] border border-amber-400/30 p-3 relative overflow-hidden flex flex-col justify-between min-h-[188px]">
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-0 pointer-events-none"
+                  style={{
+                    background:
+                      'radial-gradient(circle at 35% 58%, rgba(245, 158, 11, 0.24), transparent 62%)',
+                  }}
+                />
+                <div
+                  aria-hidden="true"
+                  className="absolute -left-6 top-0 bottom-0 w-24 pointer-events-none opacity-20 rotate-12 bg-gradient-to-r from-transparent via-amber-300/25 to-transparent"
+                />
+
+                <div className="relative z-10 flex items-center justify-between gap-2">
+                  <span className="text-[9px] font-mono uppercase tracking-wider text-amber-300/90 inline-flex items-center gap-1">
+                    <Sparkles className="w-2.5 h-2.5" />
+                    <span>Vista Cartelera</span>
+                  </span>
+                  <span
+                    className={`px-2 py-0.5 rounded-full text-[9px] font-mono border ${
+                      portraitUrl
+                        ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-300'
+                        : avatarUrl
+                          ? 'bg-amber-500/15 border-amber-500/30 text-amber-300'
+                          : 'bg-white/[0.05] border-white/10 text-neutral-400'
+                    }`}
+                  >
+                    {portraitUrl ? 'Cartelera activa' : avatarUrl ? 'Respaldo: perfil' : 'Sin foto'}
+                  </span>
+                </div>
+
+                <div className="relative z-10 flex items-end gap-3 mt-2 flex-1">
+                  <div className="relative w-24 h-28 shrink-0 flex items-end justify-center overflow-hidden">
+                    <span
+                      aria-hidden="true"
+                      className="absolute inset-0 flex items-center justify-center text-6xl font-black text-amber-500/10 select-none pointer-events-none"
+                    >
+                      {previewInitial}
+                    </span>
+                    {previewHeroImage ? (
+                      <img
+                        src={previewHeroImage}
+                        alt="Vista previa cartelera"
+                        className={`relative z-10 w-full h-full ${
+                          portraitUrl ? 'object-contain object-bottom' : 'object-cover object-top rounded-t-xl'
+                        }`}
+                        style={{
+                          maskImage: 'linear-gradient(to bottom, black 65%, transparent 100%)',
+                          WebkitMaskImage: 'linear-gradient(to bottom, black 65%, transparent 100%)',
+                        }}
+                      />
+                    ) : (
+                      <div className="relative z-10 w-16 h-16 mb-3 rounded-full bg-amber-500/15 border border-amber-400/40 flex items-center justify-center text-2xl font-black text-amber-300">
+                        {previewInitial}
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="flex-1 min-w-0 pb-2">
+                    <span className="text-[9px] font-mono uppercase tracking-widest text-amber-400/80 block truncate">
+                      {nickname ? `"${nickname}"` : 'Especialista'}
+                    </span>
+                    <p className="text-sm font-black uppercase tracking-tight leading-tight bg-gradient-to-r from-[#FFF6DC] via-[#FDE68A] to-[#F59E0B] bg-clip-text text-transparent truncate">
+                      {fullName || 'Nombre del Barbero'}
+                    </p>
+                    <p className="text-[10px] text-neutral-400 mt-1 truncate">
+                      {specialtiesText.split(',')[0]?.trim() || 'Corte & Estilo'}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
           {/* Fila 1: Nombre y Apodo */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
@@ -426,7 +719,7 @@ export default function BarberFormModal({
             </button>
             <button
               type="submit"
-              disabled={loading}
+              disabled={loading || uploadingSlot !== null}
               className="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-extrabold text-xs transition flex items-center gap-1.5 shadow-lg shadow-amber-500/20 disabled:opacity-50 cursor-pointer"
             >
               {loading && <Loader2 className="w-3.5 h-3.5 animate-spin" />}

@@ -2,6 +2,7 @@
 
 import { verifyOrgAccess } from '@/lib/tenant'
 import { revalidatePath } from 'next/cache'
+import type { Database } from '@/types/database.types'
 
 export interface BarberInput {
   id?: string
@@ -12,6 +13,7 @@ export interface BarberInput {
   nickname?: string | null
   phone?: string | null
   avatar_url?: string | null
+  portrait_url?: string | null
   specialties?: string[]
   commission_rate: number
   is_active?: boolean
@@ -74,6 +76,7 @@ export async function createBarberAction(input: BarberInput) {
       nickname: input.nickname?.trim() || null,
       phone: input.phone?.trim() || null,
       avatar_url: input.avatar_url || null,
+      portrait_url: input.portrait_url || null,
       specialties: input.specialties || [],
       commission_rate: Number(input.commission_rate ?? 40),
       is_active: input.is_active ?? true,
@@ -112,6 +115,7 @@ export async function createBarberAction(input: BarberInput) {
 
   await supabase.from('barber_schedules').insert(defaultSchedules)
 
+  revalidatePath(`/app/${input.slug}`)
   revalidatePath(`/app/${input.slug}/barberos`)
   revalidatePath(`/reservar/${input.slug}`)
   return { success: true }
@@ -160,19 +164,27 @@ export async function updateBarberAction(input: BarberInput) {
   const finalRole = isTargetOwner ? 'OWNER' : input.role || 'BARBER'
   const finalIsActive = isTargetOwner ? true : (input.is_active ?? true)
 
+  const updatePayload: Database['public']['Tables']['organization_members']['Update'] = {
+    role: finalRole,
+    full_name: input.full_name.trim(),
+    nickname: input.nickname?.trim() || null,
+    phone: input.phone?.trim() || null,
+    specialties: input.specialties || [],
+    commission_rate: Number(input.commission_rate ?? 40),
+    is_active: finalIsActive,
+    updated_at: new Date().toISOString(),
+  }
+
+  if (input.avatar_url !== undefined) {
+    updatePayload.avatar_url = input.avatar_url || null
+  }
+  if (input.portrait_url !== undefined) {
+    updatePayload.portrait_url = input.portrait_url || null
+  }
+
   const { error } = await supabase
     .from('organization_members')
-    .update({
-      role: finalRole,
-      full_name: input.full_name.trim(),
-      nickname: input.nickname?.trim() || null,
-      phone: input.phone?.trim() || null,
-      avatar_url: input.avatar_url || null,
-      specialties: input.specialties || [],
-      commission_rate: Number(input.commission_rate ?? 40),
-      is_active: finalIsActive,
-      updated_at: new Date().toISOString(),
-    })
+    .update(updatePayload)
     .eq('id', input.id)
     .eq('organization_id', input.organization_id)
 
@@ -181,6 +193,7 @@ export async function updateBarberAction(input: BarberInput) {
     return { error: 'Error al actualizar al miembro del equipo.' }
   }
 
+  revalidatePath(`/app/${input.slug}`)
   revalidatePath(`/app/${input.slug}/barberos`)
   revalidatePath(`/reservar/${input.slug}`)
   return { success: true }

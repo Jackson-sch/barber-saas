@@ -3,6 +3,7 @@ import {
   isCloudinaryConfigured,
   buildCloudinaryUploadUrl,
   resolveCloudinaryFolder,
+  resolveCompressionMimeType,
 } from '@/lib/cloudinary'
 
 describe('Cloudinary BYOK Helper', () => {
@@ -42,5 +43,13 @@ describe('Cloudinary BYOK Helper', () => {
     expect(resolveCloudinaryFolder('', 'branding')).toBe('branding')
     expect(resolveCloudinaryFolder('barberos/ibs', undefined)).toBe('barberos/ibs')
     expect(resolveCloudinaryFolder('', '')).toBeUndefined()
+  })
+
+  it('selecciona el MIME adecuado preservando transparencia cuando se solicita', () => {
+    expect(resolveCompressionMimeType('image/png')).toBe('image/jpeg')
+    expect(resolveCompressionMimeType('image/webp', false)).toBe('image/jpeg')
+    expect(resolveCompressionMimeType('image/png', true)).toBe('image/png')
+    expect(resolveCompressionMimeType('image/webp', true)).toBe('image/webp')
+    expect(resolveCompressionMimeType('image/jpeg', true)).toBe('image/jpeg')
   })
 })

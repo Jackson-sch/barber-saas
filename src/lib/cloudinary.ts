@@ -32,14 +32,27 @@ export function resolveCloudinaryFolder(
   return undefined
 }
 
+export function resolveCompressionMimeType(
+  fileType: string,
+  preserveTransparency = false
+): 'image/jpeg' | 'image/png' | 'image/webp' {
+  if (preserveTransparency) {
+    if (fileType === 'image/png') return 'image/png'
+    if (fileType === 'image/webp') return 'image/webp'
+  }
+  return 'image/jpeg'
+}
+
 /**
- * Comprime una imagen en el navegador a DataURL JPEG para reducir tamaño
- * tanto para subir a Cloudinary como para el fallback Base64.
+ * Comprime una imagen en el navegador a DataURL para reducir tamaño
+ * tanto para subir a Cloudinary como para el fallback Base64,
+ * preservando canal alfa PNG/WebP cuando se solicita.
  */
 export function compressImageToDataUrl(
   file: File,
   maxDim = 1200,
-  quality = 0.82
+  quality = 0.82,
+  preserveTransparency = false
 ): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader()
@@ -67,8 +80,14 @@ export function compressImageToDataUrl(
           resolve(reader.result as string)
           return
         }
+        const mimeType = resolveCompressionMimeType(file.type, preserveTransparency)
+        ctx.clearRect(0, 0, width, height)
         ctx.drawImage(img, 0, 0, width, height)
-        resolve(canvas.toDataURL('image/jpeg', quality))
+        if (mimeType === 'image/png') {
+          resolve(canvas.toDataURL('image/png'))
+        } else {
+          resolve(canvas.toDataURL(mimeType, quality))
+        }
       }
       img.onerror = () => resolve(reader.result as string)
       img.src = e.target?.result as string
@@ -88,13 +107,20 @@ export async function uploadImageWithCloudinary({
   settings,
   subFolder,
   maxDim = 1200,
+  preserveTransparency = false,
 }: {
   file: File
   settings?: CloudinarySettings | null
   subFolder?: string
   maxDim?: number
+  preserveTransparency?: boolean
 }): Promise<CloudinaryUploadResult> {
-  const compressedDataUrl = await compressImageToDataUrl(file, maxDim, 0.82)
+  const compressedDataUrl = await compressImageToDataUrl(
+    file,
+    maxDim,
+    0.82,
+    preserveTransparency
+  )
 
   if (!isCloudinaryConfigured(settings) || !settings) {
     return {

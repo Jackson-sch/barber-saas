@@ -14,16 +14,19 @@ import {
   Scissors,
   Search,
   Lock,
+  Camera,
+  Sparkles,
 } from 'lucide-react'
 import { toast } from 'sonner'
 import BarberFormModal from './BarberFormModal'
 import BarberScheduleModal from './BarberScheduleModal'
 import { toggleBarberStatusAction } from '@/actions/barbers'
-import type { OrganizationMember, BarberSchedule } from '@/types/database.types'
+import type { OrganizationMember, BarberSchedule, CloudinarySettings } from '@/types/database.types'
 
 interface BarbersClientProps {
   initialMembers: OrganizationMember[]
   schedules: BarberSchedule[]
+  cloudinarySettings?: CloudinarySettings | null
   organizationId: string
   slug: string
 }
@@ -31,6 +34,7 @@ interface BarbersClientProps {
 export default function BarbersClient({
   initialMembers,
   schedules,
+  cloudinarySettings,
   organizationId,
   slug,
 }: BarbersClientProps) {
@@ -163,23 +167,54 @@ export default function BarbersClient({
               >
                 <div>
                   <div className="flex items-start justify-between gap-3">
-                    <div className="flex items-center gap-3">
-                      <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-amber-500/20 to-neutral-800 border border-amber-500/30 flex items-center justify-center text-amber-400 font-bold text-lg shrink-0">
-                        {member.nickname ? member.nickname.charAt(0).toUpperCase() : member.full_name.charAt(0).toUpperCase()}
-                      </div>
-                      <div>
-                        <h3 className="text-base font-bold text-white leading-tight">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <button
+                        type="button"
+                        onClick={() => handleOpenEdit(member)}
+                        title="Gestionar fotos del barbero"
+                        className="group/avatar relative w-14 h-14 rounded-xl bg-gradient-to-br from-amber-500/20 to-neutral-800 border border-amber-500/30 hover:border-amber-400 flex items-center justify-center text-amber-400 font-bold text-lg shrink-0 overflow-hidden transition cursor-pointer"
+                      >
+                        {member.avatar_url || member.portrait_url ? (
+                          <img
+                            src={member.avatar_url || member.portrait_url || ''}
+                            alt={member.full_name}
+                            className="w-full h-full object-cover object-top"
+                          />
+                        ) : (
+                          <span>
+                            {member.nickname
+                              ? member.nickname.charAt(0).toUpperCase()
+                              : member.full_name.charAt(0).toUpperCase()}
+                          </span>
+                        )}
+                        <span className="absolute bottom-0.5 right-0.5 w-5 h-5 rounded-md bg-black/80 border border-white/15 flex items-center justify-center text-amber-400 group-hover/avatar:bg-amber-500 group-hover/avatar:text-black transition">
+                          <Camera className="w-3 h-3" />
+                        </span>
+                      </button>
+                      <div className="min-w-0">
+                        <h3 className="text-base font-bold text-white leading-tight truncate">
                           {member.full_name}
                         </h3>
                         {member.nickname && (
-                          <p className="text-xs text-amber-400/90 font-medium">&ldquo;{member.nickname}&rdquo;</p>
+                          <p className="text-xs text-amber-400/90 font-medium truncate">
+                            &ldquo;{member.nickname}&rdquo;
+                          </p>
                         )}
-                        <div className="mt-1">
+                        <div className="mt-1 flex items-center gap-1.5 flex-wrap">
                           <span
                             className={`inline-block px-2 py-0.5 rounded text-[10px] font-semibold border ${roleBadge.color}`}
                           >
                             {roleBadge.label}
                           </span>
+                          {member.portrait_url && (
+                            <span
+                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold bg-amber-500/10 text-amber-300 border border-amber-500/25"
+                              title="Foto cartelera configurada para el portal de reservas"
+                            >
+                              <Sparkles className="w-2.5 h-2.5" />
+                              <span>Cartelera</span>
+                            </span>
+                          )}
                         </div>
                       </div>
                     </div>
@@ -283,6 +318,7 @@ export default function BarbersClient({
         onClose={() => setIsFormModalOpen(false)}
         member={selectedMember}
         activeMembersCount={activeMembersCount}
+        cloudinarySettings={cloudinarySettings}
         organizationId={organizationId}
         slug={slug}
       />
