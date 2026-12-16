@@ -1,3 +1,6 @@
+'use client'
+
+import { useState, useEffect } from 'react'
 import {
   Users,
   Plus,
@@ -9,6 +12,10 @@ import {
   Edit2,
   Trash2,
   Trophy,
+  ChevronLeft,
+  ChevronRight,
+  ChevronsLeft,
+  ChevronsRight,
 } from 'lucide-react'
 import { formatPrice } from '@/lib/utils'
 import type { ClientWithPreferences } from './ClientsClient'
@@ -37,7 +44,23 @@ export default function ClientsGrid({
   onOpenHistory,
   onDeletePrompt,
 }: ClientsGridProps) {
-  if (filteredClients.length === 0) {
+  const [pageIndex, setPageIndex] = useState(0)
+  const [pageSize, setPageSize] = useState(9)
+
+  const totalClients = filteredClients.length
+  const pageCount = Math.max(1, Math.ceil(totalClients / pageSize))
+
+  useEffect(() => {
+    if (pageIndex >= pageCount) {
+      setPageIndex(Math.max(0, pageCount - 1))
+    }
+  }, [pageIndex, pageCount])
+
+  useEffect(() => {
+    setPageIndex(0)
+  }, [searchQuery])
+
+  if (totalClients === 0) {
     return (
       <div className="py-16 text-center border border-dashed border-neutral-800 rounded-2xl bg-neutral-900/30">
         <Users className="w-10 h-10 text-neutral-600 mx-auto mb-3" />
@@ -58,9 +81,15 @@ export default function ClientsGrid({
     )
   }
 
+  const startIndex = pageIndex * pageSize
+  const paginatedClients = filteredClients.slice(startIndex, startIndex + pageSize)
+  const startRow = startIndex + 1
+  const endRow = Math.min(totalClients, startIndex + pageSize)
+
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-      {filteredClients.map((client) => {
+    <div className="space-y-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {paginatedClients.map((client) => {
         const prefs = client.preferences
         const phoneClean = client.phone?.replace(/\D/g, '') || ''
         const waUrl = phoneClean ? `https://wa.me/51${phoneClean}` : null
@@ -259,6 +288,82 @@ export default function ClientsGrid({
           </div>
         )
       })}
+      </div>
+
+      {/* Paginación de Tarjetas */}
+      <div className="px-4 py-3 rounded-xl bg-neutral-900/60 border border-neutral-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+        <div className="flex items-center flex-wrap gap-3 text-neutral-400">
+          <span>
+            Mostrando <strong className="text-white">{startRow}</strong>–
+            <strong className="text-white">{endRow}</strong> de{' '}
+            <strong className="text-white">{totalClients}</strong> clientes
+          </span>
+
+          <label className="inline-flex items-center gap-1.5 text-neutral-400">
+            <span>Tarjetas:</span>
+            <select
+              aria-label="Cantidad de tarjetas por página"
+              value={pageSize}
+              onChange={(e) => {
+                setPageSize(Number(e.target.value))
+                setPageIndex(0)
+              }}
+              className="px-2 py-1 rounded-lg bg-neutral-950 border border-neutral-800 text-white text-xs font-mono focus:outline-none focus:border-amber-500 cursor-pointer"
+            >
+              {[6, 9, 12, 24].map((size) => (
+                <option key={size} value={size}>
+                  {size}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+
+        <div className="flex items-center justify-between sm:justify-end gap-1.5">
+          <button
+            type="button"
+            onClick={() => setPageIndex(0)}
+            disabled={pageIndex === 0}
+            aria-label="Primera página"
+            className="p-1.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.1] border border-white/[0.08] text-neutral-300 disabled:opacity-30 disabled:cursor-not-allowed transition cursor-pointer"
+          >
+            <ChevronsLeft className="w-4 h-4" />
+          </button>
+          <button
+            type="button"
+            onClick={() => setPageIndex((p) => Math.max(0, p - 1))}
+            disabled={pageIndex === 0}
+            aria-label="Página anterior"
+            className="p-1.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.1] border border-white/[0.08] text-neutral-300 disabled:opacity-30 disabled:cursor-not-allowed transition cursor-pointer"
+          >
+            <ChevronLeft className="w-4 h-4" />
+          </button>
+
+          <span className="px-2.5 text-xs font-mono text-neutral-300 whitespace-nowrap">
+            Página <strong className="text-amber-400">{pageIndex + 1}</strong> de{' '}
+            <strong className="text-white">{pageCount}</strong>
+          </span>
+
+          <button
+            type="button"
+            onClick={() => setPageIndex((p) => Math.min(pageCount - 1, p + 1))}
+            disabled={pageIndex >= pageCount - 1}
+            aria-label="Página siguiente"
+            className="p-1.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.1] border border-white/[0.08] text-neutral-300 disabled:opacity-30 disabled:cursor-not-allowed transition cursor-pointer"
+          >
+            <ChevronRight className="w-4 h-4" />
+          </button>
+          <button
+            type="button"
+            onClick={() => setPageIndex(pageCount - 1)}
+            disabled={pageIndex >= pageCount - 1}
+            aria-label="Última página"
+            className="p-1.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.1] border border-white/[0.08] text-neutral-300 disabled:opacity-30 disabled:cursor-not-allowed transition cursor-pointer"
+          >
+            <ChevronsRight className="w-4 h-4" />
+          </button>
+        </div>
+      </div>
     </div>
   )
 }

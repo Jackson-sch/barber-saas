@@ -1,28 +1,42 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect, useMemo, useCallback } from 'react'
+import { createColumnHelper } from '@tanstack/react-table'
 import {
   Building2,
   Search,
   ExternalLink,
-  ShieldCheck,
   CheckCircle2,
-  XCircle,
   Phone,
   Mail,
   MapPin,
-  Calendar,
   Loader2,
   Pencil,
+  Clock,
+  LayoutGrid,
+  Table2,
 } from 'lucide-react'
 import { toggleOrganizationStatusAction, approveOrganizationAction } from '@/actions/subscription'
 import { formatDateOnly } from '@/lib/utils'
+import DataTable, { PaginationBar, type DataTableFeatures } from '@/components/ui/DataTable'
 import EditBarberiaModal from './EditBarberiaModal'
 import ConfirmModal from '@/components/ui/ConfirmModal'
 import ToastContainer, { type ToastMessage } from '@/components/ui/Toast'
 import Link from 'next/link'
 import type { Organization, OrganizationSubscription } from '@/types/database.types'
-import { Clock } from 'lucide-react'
+
+const orgColumnHelper = createColumnHelper<DataTableFeatures, OrgWithSubscription>()
+
+function getOrgApprovalStatus(org: OrgWithSubscription): 'PENDING' | 'APPROVED' | 'SUSPENDED' {
+  const settings = (typeof org.settings === 'object' && org.settings !== null ? org.settings : {}) as Record<string, any>
+  if (!org.is_active && settings.approval_status === 'PENDING') {
+    return 'PENDING'
+  }
+  if (!org.is_active) {
+    return 'SUSPENDED'
+  }
+  return 'APPROVED'
+}
 
 export interface OrgWithSubscription extends Organization {
   subscription?: OrganizationSubscription | null
@@ -36,6 +50,9 @@ export default function AdminBarberiasClient({ initialOrgs }: AdminBarberiasClie
   const [orgs, setOrgs] = useState<OrgWithSubscription[]>(initialOrgs)
   const [statusFilter, setStatusFilter] = useState<'ALL' | 'PENDING' | 'ACTIVE' | 'SUSPENDED'>('ALL')
   const [searchQuery, setSearchQuery] = useState('')
+  const [viewMode, setViewMode] = useState<'grid' | 'table'>('grid')
+  const [gridPageIndex, setGridPageIndex] = useState(0)
+  const [gridPageSize, setGridPageSize] = useState(9)
   const [loadingId, setLoadingId] = useState<string | null>(null)
   const [editingOrg, setEditingOrg] = useState<OrgWithSubscription | null>(null)
   const [togglingOrg, setTogglingOrg] = useState<OrgWithSubscription | null>(null)
@@ -50,46 +67,215 @@ export default function AdminBarberiasClient({ initialOrgs }: AdminBarberiasClie
     setToasts((prev) => prev.filter((t) => t.id !== id))
   }
 
-  if (initialOrgs !== orgs) {
+  useEffect(() => {
     setOrgs(initialOrgs)
-  }
-
-  function getOrgApprovalStatus(org: OrgWithSubscription): 'PENDING' | 'APPROVED' | 'SUSPENDED' {
-    const settings = (typeof org.settings === 'object' && org.settings !== null ? org.settings : {}) as Record<string, any>
-    if (!org.is_active && settings.approval_status === 'PENDING') {
-      return 'PENDING'
-    }
-    if (!org.is_active) {
-      return 'SUSPENDED'
-    }
-    return 'APPROVED'
-  }
+  }, [initialOrgs])
 
   const pendingCount = orgs.filter((o) => getOrgApprovalStatus(o) === 'PENDING').length
   const activeCount = orgs.filter((o) => o.is_active).length
   const suspendedCount = orgs.filter((o) => getOrgApprovalStatus(o) === 'SUSPENDED').length
 
-  const filteredOrgs = orgs.filter((o) => {
+  const filteredOrgs = useMemo(() => {
     const q = searchQuery.toLowerCase()
-    const matchesSearch =
-      o.name.toLowerCase().includes(q) ||
-      o.slug.toLowerCase().includes(q) ||
-      (o.phone && o.phone.includes(q)) ||
-      (o.email && o.email.toLowerCase().includes(q))
+    return orgs.filter((o) => {
+      const matchesSearch =
+        o.name.toLowerCase().includes(q) ||
+        o.slug.toLowerCase().includes(q) ||
+        (o.phone && o.phone.includes(q)) ||
+        (o.email && o.email.toLowerCase().includes(q))
 
-    if (!matchesSearch) return false
+      if (!matchesSearch) return false
 
-    const status = getOrgApprovalStatus(o)
-    if (statusFilter === 'PENDING') return status === 'PENDING'
-    if (statusFilter === 'ACTIVE') return o.is_active
-    if (statusFilter === 'SUSPENDED') return status === 'SUSPENDED'
+      const status = getOrgApprovalStatus(o)
+      if (statusFilter === 'PENDING') return status === 'PENDING'
+      if (statusFilter === 'ACTIVE') return o.is_active
+      if (statusFilter === 'SUSPENDED') return status === 'SUSPENDED'
 
-    return true
-  })
+      return true
+    })
+  }, [orgs, searchQuery, statusFilter])
 
-  function handleToggleStatus(org: OrgWithSubscription) {
+  const gridPageCount = Math.max(1, Math.ceil(filteredOrgs.length / gridPageSize))
+
+  useEffect(() => {
+    setGridPageIndex(0)
+  }, [statusFilter, searchQuery])
+
+  useEffect(() => {
+    if (gridPageIndex >= gridPageCount) {
+      setGridPageIndex(Math.max(0, gridPageCount - 1))
+    }
+  }, [gridPageIndex, gridPageCount])
+
+  const paginatedGridOrgs = useMemo(() => {
+    const start = gridPageIndex * gridPageSize
+    return filteredOrgs.slice(start, start + gridPageSize)
+  }, [filteredOrgs, gridPageIndex, gridPageSize])
+
+  const handleToggleStatus = useCallback((org: OrgWithSubscription) => {
     setTogglingOrg(org)
-  }
+  }, [])
+
+  const orgTableColumns = useMemo(
+    () => [
+      orgColumnHelper.accessor('name', {
+        header: 'Barbería',
+        cell: (info) => {
+          const org = info.row.original
+          return (
+            <div className="flex items-center gap-3 min-w-[180px]">
+              <div className="w-9 h-9 rounded-xl bg-amber-500/10 border border-amber-500/25 flex items-center justify-center text-amber-400 font-bold text-sm shrink-0">
+                {org.name.charAt(0)}
+              </div>
+              <div className="min-w-0">
+                <span className="font-bold text-white text-sm block truncate max-w-[190px]">
+                  {org.name}
+                </span>
+                <span className="text-[11px] text-amber-400 font-mono block truncate">
+                  /{org.slug}
+                </span>
+              </div>
+            </div>
+          )
+        },
+      }),
+      orgColumnHelper.accessor((row) => row.phone || row.email || '', {
+        id: 'contact',
+        header: 'Contacto',
+        cell: (info) => {
+          const org = info.row.original
+          return (
+            <div className="space-y-0.5 text-[11px] text-neutral-300 min-w-[160px]">
+              {org.phone && <div className="font-mono">{org.phone}</div>}
+              {org.email && (
+                <div className="text-neutral-400 truncate max-w-[190px]">{org.email}</div>
+              )}
+              {org.city && <div className="text-neutral-500">{org.city}</div>}
+              {!org.phone && !org.email && !org.city && (
+                <span className="text-neutral-600 italic">Sin contacto</span>
+              )}
+            </div>
+          )
+        },
+      }),
+      orgColumnHelper.accessor((row) => row.subscription?.plan_tier || 'TRIAL', {
+        id: 'plan_tier',
+        header: 'Plan',
+        cell: (info) => {
+          const subStatus = info.row.original.subscription?.status || 'TRIAL'
+          return (
+            <div className="whitespace-nowrap">
+              <span className="font-bold text-white block">{info.getValue()}</span>
+              <span className="text-[10px] font-mono text-amber-400 uppercase">{subStatus}</span>
+            </div>
+          )
+        },
+      }),
+      orgColumnHelper.accessor(
+        (row) => row.subscription?.current_period_end || row.trial_ends_at,
+        {
+          id: 'expires_at',
+          header: 'Vence',
+          cell: (info) => (
+            <span
+              className="text-neutral-300 font-mono text-xs whitespace-nowrap"
+              suppressHydrationWarning
+            >
+              {formatDateOnly(new Date(info.getValue()))}
+            </span>
+          ),
+        }
+      ),
+      orgColumnHelper.accessor((row) => getOrgApprovalStatus(row), {
+        id: 'approval_status',
+        header: 'Estado',
+        cell: (info) => {
+          const status = info.getValue()
+          if (status === 'PENDING') {
+            return (
+              <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30 inline-flex items-center gap-1 whitespace-nowrap">
+                <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-ping" />
+                Pendiente
+              </span>
+            )
+          }
+          if (status === 'APPROVED') {
+            return (
+              <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 whitespace-nowrap">
+                Activa
+              </span>
+            )
+          }
+          return (
+            <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-red-500/15 text-red-400 border border-red-500/30 whitespace-nowrap">
+              Suspendida
+            </span>
+          )
+        },
+      }),
+      orgColumnHelper.display({
+        id: 'actions',
+        header: 'Acciones',
+        enableSorting: false,
+        cell: (info) => {
+          const org = info.row.original
+          const approvalStatus = getOrgApprovalStatus(org)
+          const isProcessing = loadingId === org.id
+
+          return (
+            <div className="flex items-center gap-1.5 whitespace-nowrap">
+              <Link
+                href={`/reservar/${org.slug}`}
+                target="_blank"
+                className="text-xs text-amber-400 hover:text-amber-300 transition inline-flex items-center gap-1 font-semibold py-1.5 px-2.5 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/25"
+              >
+                <span>Portal</span>
+                <ExternalLink className="w-3 h-3" />
+              </Link>
+              <button
+                type="button"
+                onClick={() => setEditingOrg(org)}
+                className="py-1.5 px-2.5 rounded-xl text-xs font-semibold bg-white/[0.05] hover:bg-white/[0.1] text-neutral-200 border border-white/[0.08] transition cursor-pointer inline-flex items-center gap-1.5"
+              >
+                <Pencil className="w-3 h-3 text-amber-400" />
+                <span>Editar</span>
+              </button>
+              {approvalStatus === 'PENDING' ? (
+                <button
+                  type="button"
+                  onClick={() => setApprovingOrg(org)}
+                  disabled={isProcessing}
+                  className="py-1.5 px-3 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-black transition cursor-pointer disabled:opacity-50 inline-flex items-center gap-1"
+                >
+                  {isProcessing ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                  )}
+                  <span>Aprobar</span>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => handleToggleStatus(org)}
+                  disabled={isProcessing}
+                  className={`py-1.5 px-2.5 rounded-xl text-xs font-semibold transition cursor-pointer disabled:opacity-50 inline-flex items-center gap-1 ${
+                    org.is_active
+                      ? 'bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/20'
+                      : 'bg-emerald-500 hover:bg-emerald-400 text-black font-bold'
+                  }`}
+                >
+                  {isProcessing && <Loader2 className="w-3 h-3 animate-spin" />}
+                  <span>{org.is_active ? 'Suspender' : 'Reactivar'}</span>
+                </button>
+              )}
+            </div>
+          )
+        },
+      }),
+    ],
+    [handleToggleStatus, loadingId]
+  )
 
   async function handleConfirmToggle() {
     if (!togglingOrg) return
@@ -271,20 +457,55 @@ export default function AdminBarberiasClient({ initialOrgs }: AdminBarberiasClie
           </button>
         </div>
 
-        <div className="relative w-full lg:w-72">
-          <Search className="w-4 h-4 text-neutral-500 absolute left-3 top-1/2 -translate-y-1/2" />
-          <input
-            aria-label="Buscar por nombre, slug o teléfono"
-            type="text"
-            placeholder="Buscar por nombre, slug o teléfono..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-9 pr-3 py-2 rounded-xl bg-neutral-950 border border-white/[0.08] text-white placeholder-neutral-500 text-xs focus:outline-none focus:border-amber-500 transition"
-          />
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full lg:w-auto">
+          <div className="relative w-full sm:w-72">
+            <Search className="w-4 h-4 text-neutral-500 absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              aria-label="Buscar por nombre, slug o teléfono"
+              type="text"
+              placeholder="Buscar por nombre, slug o teléfono..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full pl-9 pr-3 py-2 rounded-xl bg-neutral-950 border border-white/[0.08] text-white placeholder-neutral-500 text-xs focus:outline-none focus:border-amber-500 transition"
+            />
+          </div>
+
+          <div
+            role="group"
+            aria-label="Cambiar vista de barberías"
+            className="inline-flex items-center p-1 rounded-xl bg-neutral-950 border border-white/[0.08] self-start sm:self-auto shrink-0"
+          >
+            <button
+              type="button"
+              onClick={() => setViewMode('grid')}
+              aria-pressed={viewMode === 'grid'}
+              className={`px-2.5 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 transition cursor-pointer ${
+                viewMode === 'grid'
+                  ? 'bg-amber-500 text-black font-bold shadow-sm'
+                  : 'text-neutral-400 hover:text-white'
+              }`}
+            >
+              <LayoutGrid className="w-3.5 h-3.5" />
+              <span>Tarjetas</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode('table')}
+              aria-pressed={viewMode === 'table'}
+              className={`px-2.5 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 transition cursor-pointer ${
+                viewMode === 'table'
+                  ? 'bg-amber-500 text-black font-bold shadow-sm'
+                  : 'text-neutral-400 hover:text-white'
+              }`}
+            >
+              <Table2 className="w-3.5 h-3.5" />
+              <span>Tabla</span>
+            </button>
+          </div>
         </div>
       </div>
 
-      {/* Grid of Tenants */}
+      {/* Tenants View (Grid or TanStack DataTable) */}
       {filteredOrgs.length === 0 ? (
         <div className="py-16 text-center border border-white/[0.08] rounded-2xl bg-[#0D0E15]">
           <Building2 className="w-10 h-10 text-neutral-600 mx-auto mb-2" />
@@ -292,9 +513,18 @@ export default function AdminBarberiasClient({ initialOrgs }: AdminBarberiasClie
             No se encontraron barberías con los filtros seleccionados.
           </p>
         </div>
+      ) : viewMode === 'table' ? (
+        <DataTable
+          data={filteredOrgs}
+          columns={orgTableColumns}
+          defaultPageSize={10}
+          pageSizeOptions={[10, 20, 30, 50]}
+          itemLabel="barberías"
+        />
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {filteredOrgs.map((org) => {
+        <div className="space-y-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {paginatedGridOrgs.map((org) => {
             const sub = org.subscription
             const planTier = sub?.plan_tier || 'TRIAL'
             const subStatus = sub?.status || 'TRIAL'
@@ -440,6 +670,23 @@ export default function AdminBarberiasClient({ initialOrgs }: AdminBarberiasClie
               </div>
             )
           })}
+          </div>
+
+          <PaginationBar
+            pageIndex={gridPageIndex}
+            pageSize={gridPageSize}
+            pageCount={gridPageCount}
+            totalRows={filteredOrgs.length}
+            pageSizeOptions={[6, 9, 12, 24]}
+            itemLabel="barberías"
+            sizeLabel="Tarjetas:"
+            onPageIndexChange={setGridPageIndex}
+            onPageSizeChange={(size) => {
+              setGridPageSize(size)
+              setGridPageIndex(0)
+            }}
+            className="rounded-2xl border border-white/[0.08]"
+          />
         </div>
       )}
 

@@ -1,10 +1,11 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect, useMemo, useCallback } from 'react'
 import ClientsHeader from './ClientsHeader'
 import ClientsMetrics from './ClientsMetrics'
 import ClientsSearchBar from './ClientsSearchBar'
 import ClientsGrid from './ClientsGrid'
+import ClientsTable from './ClientsTable'
 import ClientModal from './ClientModal'
 import TechnicalSheetModal from './TechnicalSheetModal'
 import LoyaltyHistoryModal from './LoyaltyHistoryModal'
@@ -36,6 +37,7 @@ export default function ClientsClient({
 }: ClientsClientProps) {
   const [clients, setClients] = useState<ClientWithPreferences[]>(initialClients)
   const [searchQuery, setSearchQuery] = useState('')
+  const [viewMode, setViewMode] = useState<'grid' | 'table'>('grid')
   const [isClientModalOpen, setIsClientModalOpen] = useState(false)
   const [isTechSheetOpen, setIsTechSheetOpen] = useState(false)
   const [isLoyaltyModalOpen, setIsLoyaltyModalOpen] = useState(false)
@@ -55,48 +57,49 @@ export default function ClientsClient({
     setToasts((prev) => prev.filter((t) => t.id !== id))
   }
 
-  if (initialClients !== clients) {
+  useEffect(() => {
     setClients(initialClients)
-  }
+  }, [initialClients])
 
-  const filteredClients = clients.filter((c) => {
+  const filteredClients = useMemo(() => {
     const q = searchQuery.toLowerCase()
-    return (
-      c.full_name.toLowerCase().includes(q) ||
-      c.phone.includes(q) ||
-      (c.email && c.email.toLowerCase().includes(q))
+    return clients.filter(
+      (c) =>
+        c.full_name.toLowerCase().includes(q) ||
+        c.phone.includes(q) ||
+        (c.email && c.email.toLowerCase().includes(q))
     )
-  })
+  }, [clients, searchQuery])
 
   // KPIs
   const totalClients = clients.length
   const totalVisits = clients.reduce((acc, c) => acc + (c.total_visits || 0), 0)
   const totalSpent = clients.reduce((acc, c) => acc + Number(c.total_spent || 0), 0)
 
-  function handleOpenCreate() {
+  const handleOpenCreate = useCallback(() => {
     setSelectedClient(null)
     setIsClientModalOpen(true)
-  }
+  }, [])
 
-  function handleOpenEdit(client: ClientWithPreferences) {
+  const handleOpenEdit = useCallback((client: ClientWithPreferences) => {
     setSelectedClient(client)
     setIsClientModalOpen(true)
-  }
+  }, [])
 
-  function handleOpenTechSheet(client: ClientWithPreferences) {
+  const handleOpenTechSheet = useCallback((client: ClientWithPreferences) => {
     setSelectedClient(client)
     setIsTechSheetOpen(true)
-  }
+  }, [])
 
-  function handleOpenLoyalty(client: ClientWithPreferences) {
+  const handleOpenLoyalty = useCallback((client: ClientWithPreferences) => {
     setSelectedLoyaltyClient(client)
     setIsLoyaltyModalOpen(true)
-  }
+  }, [])
 
-  function handleOpenHistory(client: ClientWithPreferences) {
+  const handleOpenHistory = useCallback((client: ClientWithPreferences) => {
     setSelectedHistoryClient(client)
     setIsHistoryModalOpen(true)
-  }
+  }, [])
 
   function handleUpdateClientPoints(clientId: string, newPoints: number) {
     setClients((prev) =>
@@ -104,9 +107,9 @@ export default function ClientsClient({
     )
   }
 
-  function handleDeletePrompt(client: ClientWithPreferences) {
+  const handleDeletePrompt = useCallback((client: ClientWithPreferences) => {
     setClientToDelete(client)
-  }
+  }, [])
 
   async function handleConfirmDelete() {
     if (!clientToDelete) return
@@ -133,25 +136,41 @@ export default function ClientsClient({
         totalSpent={totalSpent}
       />
 
-      {/* Search Bar */}
+      {/* Search Bar & View Mode */}
       <ClientsSearchBar
         filteredCount={filteredClients.length}
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
+        viewMode={viewMode}
+        onViewModeChange={setViewMode}
       />
 
-      {/* Clients Grid */}
-      <ClientsGrid
-        filteredClients={filteredClients}
-        searchQuery={searchQuery}
-        loyaltyProgram={loyaltyProgram}
-        onOpenCreate={handleOpenCreate}
-        onOpenEdit={handleOpenEdit}
-        onOpenTechSheet={handleOpenTechSheet}
-        onOpenLoyalty={handleOpenLoyalty}
-        onOpenHistory={handleOpenHistory}
-        onDeletePrompt={handleDeletePrompt}
-      />
+      {/* Clients View (Grid or TanStack DataTable) */}
+      {viewMode === 'table' ? (
+        <ClientsTable
+          filteredClients={filteredClients}
+          searchQuery={searchQuery}
+          loyaltyProgram={loyaltyProgram}
+          onOpenCreate={handleOpenCreate}
+          onOpenEdit={handleOpenEdit}
+          onOpenTechSheet={handleOpenTechSheet}
+          onOpenLoyalty={handleOpenLoyalty}
+          onOpenHistory={handleOpenHistory}
+          onDeletePrompt={handleDeletePrompt}
+        />
+      ) : (
+        <ClientsGrid
+          filteredClients={filteredClients}
+          searchQuery={searchQuery}
+          loyaltyProgram={loyaltyProgram}
+          onOpenCreate={handleOpenCreate}
+          onOpenEdit={handleOpenEdit}
+          onOpenTechSheet={handleOpenTechSheet}
+          onOpenLoyalty={handleOpenLoyalty}
+          onOpenHistory={handleOpenHistory}
+          onDeletePrompt={handleDeletePrompt}
+        />
+      )}
 
       {/* Modals */}
       <ClientModal

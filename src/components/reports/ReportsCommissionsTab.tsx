@@ -1,19 +1,20 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useMemo } from 'react'
+import { createColumnHelper } from '@tanstack/react-table'
 import {
   UserCheck,
   DollarSign,
   CheckCircle2,
-  Clock,
-  Scissors,
-  Package,
-  Loader2,
-  AlertCircle,
+  LayoutGrid,
+  Table2,
 } from 'lucide-react'
 import { formatPrice } from '@/lib/utils'
 import { settleBarberCommissionsAction, type BarberCommissionStat } from '@/actions/reports'
+import DataTable, { type DataTableFeatures } from '@/components/ui/DataTable'
 import ConfirmModal from '@/components/ui/ConfirmModal'
+
+const commissionColumnHelper = createColumnHelper<DataTableFeatures, BarberCommissionStat>()
 
 interface ReportsCommissionsTabProps {
   barberStats: BarberCommissionStat[]
@@ -32,9 +33,136 @@ export default function ReportsCommissionsTab({
 }: ReportsCommissionsTabProps) {
   const [selectedBarber, setSelectedBarber] = useState<BarberCommissionStat | null>(null)
   const [isProcessing, setIsProcessing] = useState(false)
+  const [viewMode, setViewMode] = useState<'grid' | 'table'>('grid')
 
   const totalPendingAll = barberStats.reduce((acc, b) => acc + b.commissionsPending, 0)
   const totalPaidAll = barberStats.reduce((acc, b) => acc + b.commissionsPaid, 0)
+
+  const commissionColumns = useMemo(
+    () => [
+      commissionColumnHelper.accessor('barberName', {
+        header: 'Especialista',
+        cell: (info) => {
+          const barber = info.row.original
+          const initials = barber.barberName
+            .split(' ')
+            .map((n) => n[0])
+            .join('')
+            .toUpperCase()
+            .substring(0, 2)
+          return (
+            <div className="flex items-center gap-2.5 min-w-[170px]">
+              <div className="w-8 h-8 rounded-lg bg-neutral-900 border border-white/10 flex items-center justify-center text-white font-bold text-xs shrink-0 overflow-hidden">
+                {barber.avatarUrl ? (
+                  <img
+                    src={barber.avatarUrl}
+                    alt={barber.barberName}
+                    className="w-full h-full object-cover object-top"
+                  />
+                ) : (
+                  initials
+                )}
+              </div>
+              <div className="min-w-0">
+                <span className="font-bold text-white block truncate max-w-[150px]">
+                  {barber.nickname || barber.barberName}
+                </span>
+                {barber.nickname && (
+                  <span className="text-[10px] text-neutral-400 block truncate max-w-[150px]">
+                    {barber.barberName}
+                  </span>
+                )}
+              </div>
+            </div>
+          )
+        },
+      }),
+      commissionColumnHelper.accessor('commissionRate', {
+        header: 'Comisión',
+        cell: (info) => (
+          <span className="px-2 py-0.5 rounded bg-white/[0.05] border border-white/10 text-[11px] font-mono font-bold text-amber-400 whitespace-nowrap">
+            {info.getValue()}%
+          </span>
+        ),
+      }),
+      commissionColumnHelper.accessor('servicesCount', {
+        header: 'Servicios',
+        cell: (info) => (
+          <span className="font-mono text-neutral-200 tabular-nums">{info.getValue()}</span>
+        ),
+      }),
+      commissionColumnHelper.accessor('productsCount', {
+        header: 'Productos',
+        cell: (info) => (
+          <span className="font-mono text-neutral-200 tabular-nums">{info.getValue()}</span>
+        ),
+      }),
+      commissionColumnHelper.accessor('totalSalesGenerated', {
+        header: 'Ventas',
+        cell: (info) => (
+          <span className="font-mono text-white whitespace-nowrap tabular-nums">
+            {formatPrice(info.getValue())}
+          </span>
+        ),
+      }),
+      commissionColumnHelper.accessor('totalCommissionsEarned', {
+        header: 'Ganado',
+        cell: (info) => (
+          <span className="font-mono text-neutral-200 whitespace-nowrap tabular-nums">
+            {formatPrice(info.getValue())}
+          </span>
+        ),
+      }),
+      commissionColumnHelper.accessor('commissionsPaid', {
+        header: 'Pagado',
+        cell: (info) => (
+          <span className="font-mono text-emerald-400 font-semibold whitespace-nowrap tabular-nums">
+            {formatPrice(info.getValue())}
+          </span>
+        ),
+      }),
+      commissionColumnHelper.accessor('commissionsPending', {
+        header: 'Pendiente',
+        cell: (info) => {
+          const val = info.getValue()
+          return (
+            <span
+              className={`font-mono font-bold whitespace-nowrap tabular-nums ${
+                val > 0 ? 'text-amber-400' : 'text-emerald-400'
+              }`}
+            >
+              {formatPrice(val)}
+            </span>
+          )
+        },
+      }),
+      commissionColumnHelper.display({
+        id: 'action',
+        header: 'Acción',
+        enableSorting: false,
+        cell: (info) => {
+          const barber = info.row.original
+          const hasPending = barber.commissionsPending > 0
+          return hasPending ? (
+            <button
+              type="button"
+              onClick={() => setSelectedBarber(barber)}
+              className="py-1.5 px-3 rounded-lg bg-amber-500 hover:bg-amber-400 text-black text-xs font-bold inline-flex items-center gap-1 transition whitespace-nowrap cursor-pointer"
+            >
+              <DollarSign className="w-3.5 h-3.5" />
+              <span>Liquidar</span>
+            </button>
+          ) : (
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-[11px] font-semibold whitespace-nowrap">
+              <CheckCircle2 className="w-3 h-3" />
+              <span>Al Día</span>
+            </span>
+          )
+        },
+      }),
+    ],
+    []
+  )
 
   async function handleConfirmSettle() {
     if (!selectedBarber) return
@@ -78,7 +206,7 @@ export default function ReportsCommissionsTab({
           </p>
         </div>
 
-        <div className="flex items-center gap-4 shrink-0">
+        <div className="flex flex-wrap items-center gap-4 shrink-0">
           <div className="text-right">
             <span className="text-[11px] font-mono text-neutral-400 block">Total Pagado</span>
             <span className="text-base font-mono font-bold text-emerald-400">
@@ -98,10 +226,43 @@ export default function ReportsCommissionsTab({
               {formatPrice(totalPendingAll)}
             </span>
           </div>
+
+          <div
+            role="group"
+            aria-label="Cambiar modo de vista de comisiones"
+            className="inline-flex items-center p-1 rounded-xl bg-[#090A0E] border border-white/[0.08]"
+          >
+            <button
+              type="button"
+              onClick={() => setViewMode('grid')}
+              aria-pressed={viewMode === 'grid'}
+              className={`px-2.5 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 transition cursor-pointer ${
+                viewMode === 'grid'
+                  ? 'bg-amber-500 text-black font-bold shadow-sm'
+                  : 'text-neutral-400 hover:text-white'
+              }`}
+            >
+              <LayoutGrid className="w-3.5 h-3.5" />
+              <span>Tarjetas</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode('table')}
+              aria-pressed={viewMode === 'table'}
+              className={`px-2.5 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 transition cursor-pointer ${
+                viewMode === 'table'
+                  ? 'bg-amber-500 text-black font-bold shadow-sm'
+                  : 'text-neutral-400 hover:text-white'
+              }`}
+            >
+              <Table2 className="w-3.5 h-3.5" />
+              <span>Tabla</span>
+            </button>
+          </div>
         </div>
       </div>
 
-      {/* Grid de Barberos */}
+      {/* Comisiones: Vista Tabla (TanStack) o Tarjetas */}
       {barberStats.length === 0 ? (
         <div className="py-14 text-center border border-dashed border-white/10 rounded-2xl">
           <UserCheck className="w-10 h-10 text-neutral-600 mx-auto mb-2" />
@@ -110,6 +271,14 @@ export default function ReportsCommissionsTab({
             Registra a tus colaboradores en la sección Barberos para calcular comisiones automáticas.
           </p>
         </div>
+      ) : viewMode === 'table' ? (
+        <DataTable
+          data={barberStats}
+          columns={commissionColumns}
+          defaultPageSize={10}
+          pageSizeOptions={[10, 20, 50]}
+          itemLabel="especialistas"
+        />
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {barberStats.map((barber) => {

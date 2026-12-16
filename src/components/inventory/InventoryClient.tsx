@@ -1,31 +1,29 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect, useMemo, useCallback } from 'react'
+import { createColumnHelper } from '@tanstack/react-table'
 import {
   Package,
   Plus,
   Search,
   AlertTriangle,
-  CheckCircle2,
   Edit2,
   Trash2,
-  TrendingUp,
   DollarSign,
-  Tag,
-  Barcode,
-  Archive,
-  Layers,
-  ShoppingBag,
   Loader2,
-  ArrowUpRight,
   Minus,
+  LayoutGrid,
+  Table2,
 } from 'lucide-react'
 import { formatPrice } from '@/lib/utils'
 import { adjustStockAction, deleteProductAction } from '@/actions/inventory'
+import DataTable, { PaginationBar, type DataTableFeatures } from '@/components/ui/DataTable'
 import ProductModal from './ProductModal'
 import ConfirmModal from '@/components/ui/ConfirmModal'
 import ToastContainer, { type ToastMessage } from '@/components/ui/Toast'
 import type { Product } from '@/types/database.types'
+
+const productColumnHelper = createColumnHelper<DataTableFeatures, Product>()
 
 interface InventoryClientProps {
   initialProducts: Product[]
@@ -43,6 +41,9 @@ export default function InventoryClient({
   const [products, setProducts] = useState<Product[]>(initialProducts)
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedTab, setSelectedTab] = useState<FilterTab>('ALL')
+  const [viewMode, setViewMode] = useState<'grid' | 'table'>('grid')
+  const [gridPageIndex, setGridPageIndex] = useState(0)
+  const [gridPageSize, setGridPageSize] = useState(9)
 
   // Modales
   const [isModalOpen, setIsModalOpen] = useState(false)
@@ -62,10 +63,9 @@ export default function InventoryClient({
     setToasts((prev) => prev.filter((t) => t.id !== id))
   }
 
-  // Sincronizar si cambia initialProducts
-  if (initialProducts !== products) {
+  useEffect(() => {
     setProducts(initialProducts)
-  }
+  }, [initialProducts])
 
   // KPIs
   const totalProducts = products.length
@@ -74,43 +74,229 @@ export default function InventoryClient({
   const totalSaleValue = products.reduce((acc, p) => acc + Number(p.sale_price || 0) * (p.stock || 0), 0)
 
   // Filtrado
-  const filteredProducts = products.filter((p) => {
+  const filteredProducts = useMemo(() => {
     const q = searchQuery.toLowerCase()
-    const matchesSearch =
-      p.name.toLowerCase().includes(q) ||
-      (p.sku && p.sku.toLowerCase().includes(q)) ||
-      (p.barcode && p.barcode.includes(q))
+    return products.filter((p) => {
+      const matchesSearch =
+        p.name.toLowerCase().includes(q) ||
+        (p.sku && p.sku.toLowerCase().includes(q)) ||
+        (p.barcode && p.barcode.includes(q))
 
-    if (!matchesSearch) return false
+      if (!matchesSearch) return false
 
-    if (selectedTab === 'LOW_STOCK') return p.stock <= p.min_stock
-    if (selectedTab === 'RETAIL') return !p.is_internal_use
-    if (selectedTab === 'INTERNAL') return p.is_internal_use
-    return true
-  })
+      if (selectedTab === 'LOW_STOCK') return p.stock <= p.min_stock
+      if (selectedTab === 'RETAIL') return !p.is_internal_use
+      if (selectedTab === 'INTERNAL') return p.is_internal_use
+      return true
+    })
+  }, [products, searchQuery, selectedTab])
 
-  function handleOpenCreate() {
+  const gridPageCount = Math.max(1, Math.ceil(filteredProducts.length / gridPageSize))
+
+  useEffect(() => {
+    setGridPageIndex(0)
+  }, [selectedTab, searchQuery])
+
+  useEffect(() => {
+    if (gridPageIndex >= gridPageCount) {
+      setGridPageIndex(Math.max(0, gridPageCount - 1))
+    }
+  }, [gridPageIndex, gridPageCount])
+
+  const paginatedGridProducts = useMemo(() => {
+    const start = gridPageIndex * gridPageSize
+    return filteredProducts.slice(start, start + gridPageSize)
+  }, [filteredProducts, gridPageIndex, gridPageSize])
+
+  const handleOpenCreate = useCallback(() => {
     setSelectedProduct(null)
     setIsModalOpen(true)
-  }
+  }, [])
 
-  function handleOpenEdit(product: Product) {
+  const handleOpenEdit = useCallback((product: Product) => {
     setSelectedProduct(product)
     setIsModalOpen(true)
-  }
+  }, [])
 
-  async function handleQuickStock(productId: string, delta: number) {
-    setAdjustingId(productId)
-    const res = await adjustStockAction(productId, organizationId, delta, slug)
-    if (res?.error) {
-      addToast('error', res.error)
-    } else if (res?.success && typeof res.newStock === 'number') {
-      setProducts((prev) =>
-        prev.map((p) => (p.id === productId ? { ...p, stock: res.newStock } : p))
-      )
-    }
-    setAdjustingId(null)
-  }
+  const handleQuickStock = useCallback(
+    async (productId: string, delta: number) => {
+      setAdjustingId(productId)
+      const res = await adjustStockAction(productId, organizationId, delta, slug)
+      if (res?.error) {
+        addToast('error', res.error)
+      } else if (res?.success && typeof res.newStock === 'number') {
+        setProducts((prev) =>
+          prev.map((p) => (p.id === productId ? { ...p, stock: res.newStock } : p))
+        )
+      }
+      setAdjustingId(null)
+    },
+    [organizationId, slug]
+  )
+
+  const inventoryColumns = useMemo(
+    () => [
+      productColumnHelper.accessor('name', {
+        header: 'Producto',
+        cell: (info) => {
+          const prod = info.row.original
+          return (
+            <div className="min-w-[180px]">
+              <span className="font-bold text-white block truncate max-w-[230px]">{prod.name}</span>
+              {prod.sku && (
+                <span className="inline-block mt-0.5 px-1.5 py-0.2 rounded bg-white/[0.04] text-neutral-400 font-mono text-[10px] border border-white/[0.06]">
+                  {prod.sku}
+                </span>
+              )}
+            </div>
+          )
+        },
+      }),
+      productColumnHelper.accessor((row) => (row.is_internal_use ? 'Insumo' : 'Reventa POS'), {
+        id: 'type',
+        header: 'Tipo',
+        cell: (info) => {
+          const isInternal = info.row.original.is_internal_use
+          return isInternal ? (
+            <span className="px-2 py-0.5 rounded-md bg-purple-500/10 text-purple-400 text-[10px] font-bold border border-purple-500/20 uppercase whitespace-nowrap">
+              Insumo
+            </span>
+          ) : (
+            <span className="px-2 py-0.5 rounded-md bg-blue-500/10 text-blue-400 text-[10px] font-bold border border-blue-500/20 uppercase whitespace-nowrap">
+              Reventa POS
+            </span>
+          )
+        },
+      }),
+      productColumnHelper.accessor('stock', {
+        header: 'Stock',
+        cell: (info) => {
+          const prod = info.row.original
+          const isOut = prod.stock === 0
+          const isLow = prod.stock <= prod.min_stock && !isOut
+          return (
+            <div className="flex items-center gap-2 whitespace-nowrap">
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => handleQuickStock(prod.id, -1)}
+                  disabled={adjustingId === prod.id || prod.stock <= 0}
+                  className="w-6 h-6 rounded-md bg-white/[0.05] hover:bg-white/10 text-neutral-300 disabled:opacity-30 flex items-center justify-center transition cursor-pointer"
+                  title="Restar 1 unidad"
+                >
+                  <Minus className="w-3 h-3" />
+                </button>
+                <span
+                  className={`font-mono text-xs font-bold min-w-[24px] text-center ${
+                    isOut ? 'text-red-400' : isLow ? 'text-amber-400' : 'text-white'
+                  }`}
+                >
+                  {adjustingId === prod.id ? (
+                    <Loader2 className="w-3 h-3 animate-spin mx-auto text-amber-400" />
+                  ) : (
+                    prod.stock
+                  )}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => handleQuickStock(prod.id, 1)}
+                  disabled={adjustingId === prod.id}
+                  className="w-6 h-6 rounded-md bg-white/[0.05] hover:bg-white/10 text-neutral-300 disabled:opacity-30 flex items-center justify-center transition cursor-pointer"
+                  title="Sumar 1 unidad"
+                >
+                  <Plus className="w-3 h-3" />
+                </button>
+              </div>
+              {isOut ? (
+                <span className="px-2 py-0.5 rounded bg-red-500/10 text-red-400 text-[10px] font-bold border border-red-500/20">
+                  Agotado
+                </span>
+              ) : isLow ? (
+                <span className="px-2 py-0.5 rounded bg-amber-500/10 text-amber-400 text-[10px] font-bold border border-amber-500/20">
+                  Stock Bajo
+                </span>
+              ) : (
+                <span className="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 text-[10px] font-semibold border border-emerald-500/20">
+                  Disponible
+                </span>
+              )}
+            </div>
+          )
+        },
+      }),
+      productColumnHelper.accessor((row) => Number(row.cost_price || 0), {
+        id: 'cost_price',
+        header: 'Costo',
+        cell: (info) => (
+          <span className="font-mono text-neutral-400 whitespace-nowrap">
+            {formatPrice(info.getValue())}
+          </span>
+        ),
+      }),
+      productColumnHelper.accessor((row) => Number(row.sale_price || 0), {
+        id: 'sale_price',
+        header: 'Venta',
+        cell: (info) => (
+          <span className="font-mono font-bold text-white whitespace-nowrap">
+            {formatPrice(info.getValue())}
+          </span>
+        ),
+      }),
+      productColumnHelper.accessor(
+        (row) =>
+          !row.is_internal_use && row.sale_price > 0
+            ? Math.round(((row.sale_price - row.cost_price) / row.sale_price) * 100)
+            : -1,
+        {
+          id: 'margin',
+          header: 'Margen',
+          cell: (info) => {
+            const prod = info.row.original
+            if (prod.is_internal_use || prod.sale_price <= 0) {
+              return <span className="text-neutral-500 text-[11px] italic">Insumo</span>
+            }
+            const profit = prod.sale_price - prod.cost_price
+            return (
+              <span className="font-mono font-medium text-emerald-400 whitespace-nowrap">
+                +{formatPrice(profit)} ({info.getValue()}%)
+              </span>
+            )
+          },
+        }
+      ),
+      productColumnHelper.display({
+        id: 'actions',
+        header: 'Acciones',
+        enableSorting: false,
+        cell: (info) => {
+          const prod = info.row.original
+          return (
+            <div className="flex items-center gap-1 whitespace-nowrap">
+              <button
+                type="button"
+                onClick={() => handleOpenEdit(prod)}
+                className="p-1.5 rounded-lg hover:bg-white/10 text-neutral-400 hover:text-white transition cursor-pointer"
+                title="Editar producto"
+                aria-label={`Editar ${prod.name}`}
+              >
+                <Edit2 className="w-3.5 h-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setProductToDelete(prod)}
+                className="p-1.5 rounded-lg text-neutral-400 hover:text-red-400 hover:bg-neutral-800 transition cursor-pointer"
+                title="Eliminar producto"
+                aria-label={`Eliminar ${prod.name}`}
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          )
+        },
+      }),
+    ],
+    [adjustingId, handleOpenEdit, handleQuickStock]
+  )
 
   async function handleConfirmDelete() {
     if (!productToDelete) return
@@ -251,20 +437,56 @@ export default function InventoryClient({
           </button>
         </div>
 
-        {/* Buscador */}
-        <div className="relative w-full md:w-72">
-          <Search className="w-4 h-4 text-neutral-500 absolute left-3 top-1/2 -translate-y-1/2" />
-          <input aria-label="Buscar por nombre, SKU o código..."
-            type="text"
-            placeholder="Buscar por nombre, SKU o código..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-9 pr-3 py-2 rounded-xl bg-[#090A0E] border border-white/10 text-white placeholder-neutral-500 text-xs focus:outline-none focus:border-amber-500 transition"
-          />
+        {/* Buscador & Selector de Vista */}
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full md:w-auto">
+          <div className="relative w-full sm:w-72">
+            <Search className="w-4 h-4 text-neutral-500 absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              aria-label="Buscar por nombre, SKU o código..."
+              type="text"
+              placeholder="Buscar por nombre, SKU o código..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full pl-9 pr-3 py-2 rounded-xl bg-[#090A0E] border border-white/10 text-white placeholder-neutral-500 text-xs focus:outline-none focus:border-amber-500 transition"
+            />
+          </div>
+
+          <div
+            role="group"
+            aria-label="Cambiar modo de visualización del inventario"
+            className="inline-flex items-center p-1 rounded-xl bg-[#090A0E] border border-white/10 self-start sm:self-auto shrink-0"
+          >
+            <button
+              type="button"
+              onClick={() => setViewMode('grid')}
+              aria-pressed={viewMode === 'grid'}
+              className={`px-2.5 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 transition cursor-pointer ${
+                viewMode === 'grid'
+                  ? 'bg-amber-500 text-black font-bold shadow-sm'
+                  : 'text-neutral-400 hover:text-white'
+              }`}
+            >
+              <LayoutGrid className="w-3.5 h-3.5" />
+              <span>Tarjetas</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode('table')}
+              aria-pressed={viewMode === 'table'}
+              className={`px-2.5 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 transition cursor-pointer ${
+                viewMode === 'table'
+                  ? 'bg-amber-500 text-black font-bold shadow-sm'
+                  : 'text-neutral-400 hover:text-white'
+              }`}
+            >
+              <Table2 className="w-3.5 h-3.5" />
+              <span>Tabla</span>
+            </button>
+          </div>
         </div>
       </div>
 
-      {/* Grid de Productos */}
+      {/* Productos: Vista Tabla (TanStack) o Tarjetas Paginadas */}
       {filteredProducts.length === 0 ? (
         <div className="bg-[#12131A] border border-white/10 rounded-2xl p-12 text-center">
           <div className="w-12 h-12 rounded-2xl bg-white/[0.04] border border-white/10 flex items-center justify-center mx-auto text-neutral-500 mb-3">
@@ -287,9 +509,18 @@ export default function InventoryClient({
             </button>
           )}
         </div>
+      ) : viewMode === 'table' ? (
+        <DataTable
+          data={filteredProducts}
+          columns={inventoryColumns}
+          defaultPageSize={10}
+          pageSizeOptions={[10, 20, 30, 50]}
+          itemLabel="productos"
+        />
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {filteredProducts.map((prod) => {
+        <div className="space-y-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {paginatedGridProducts.map((prod) => {
             const isOut = prod.stock === 0
             const isLow = prod.stock <= prod.min_stock && !isOut
             const profit = prod.sale_price - prod.cost_price
@@ -433,6 +664,23 @@ export default function InventoryClient({
               </div>
             )
           })}
+          </div>
+
+          <PaginationBar
+            pageIndex={gridPageIndex}
+            pageSize={gridPageSize}
+            pageCount={gridPageCount}
+            totalRows={filteredProducts.length}
+            pageSizeOptions={[6, 9, 12, 24]}
+            itemLabel="productos"
+            sizeLabel="Tarjetas:"
+            onPageIndexChange={setGridPageIndex}
+            onPageSizeChange={(size) => {
+              setGridPageSize(size)
+              setGridPageIndex(0)
+            }}
+            className="rounded-2xl border border-white/10"
+          />
         </div>
       )}
 
