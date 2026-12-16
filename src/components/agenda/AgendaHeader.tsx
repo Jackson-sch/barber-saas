@@ -41,7 +41,7 @@ export default function AgendaHeader({
 
       <div className="flex flex-wrap items-center gap-2">
         {/* Day Navigation */}
-        <div className="flex items-center bg-neutral-900 border border-neutral-800 rounded-lg p-0.5">
+        <div className="flex items-center bg-[#0D0E15] border border-white/[0.08] rounded-lg p-0.5">
           <button
             onClick={onPrevDay}
             className="p-1.5 hover:bg-neutral-800 text-neutral-400 hover:text-white rounded-md transition cursor-pointer"
@@ -68,11 +68,11 @@ export default function AgendaHeader({
           type="date"
           value={selectedDate}
           onChange={(e) => onDateChange(e.target.value)}
-          className="px-3 py-1.5 rounded-lg bg-neutral-900 border border-neutral-800 text-white text-xs focus:outline-none focus:border-amber-500 transition cursor-pointer"
+          className="px-3 py-1.5 rounded-lg bg-[#0D0E15] border border-white/[0.08] text-white text-xs [color-scheme:dark] focus:outline-none focus:border-amber-500 transition cursor-pointer"
         />
 
         {/* Switch View */}
-        <div className="flex items-center bg-neutral-900 border border-neutral-800 rounded-lg p-0.5">
+        <div className="flex items-center bg-[#0D0E15] border border-white/[0.08] rounded-lg p-0.5">
           <button
             onClick={() => onViewModeChange('CHAIRS')}
             className={

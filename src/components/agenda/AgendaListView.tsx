@@ -16,14 +16,14 @@ export default function AgendaListView({
   onWhatsAppNotify,
 }: AgendaListViewProps) {
   return (
-    <div className="bg-neutral-900/60 border border-neutral-800/80 rounded-2xl overflow-hidden">
+    <div className="bg-[#0D0E15] border border-white/[0.08] rounded-2xl overflow-hidden">
       {filteredAppointments.length === 0 ? (
         <div className="py-16 text-center">
           <CalendarIcon className="w-10 h-10 text-neutral-600 mx-auto mb-2" />
           <p className="text-sm text-neutral-400">No hay citas registradas para este día.</p>
         </div>
       ) : (
-        <div className="divide-y divide-neutral-800">
+        <div className="divide-y divide-white/[0.06]">
           {[...filteredAppointments]
             .sort((a, b) => new Date(a.start_time).getTime() - new Date(b.start_time).getTime())
             .map((app) => {
@@ -35,10 +35,10 @@ export default function AgendaListView({
                 <div
                   key={app.id}
                   onClick={() => onSelectAppointment(app)}
-                  className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-neutral-900/40 transition cursor-pointer"
+                  className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-white/[0.025] transition cursor-pointer"
                 >
                   <div className="flex items-center gap-4">
-                    <div className="w-20 text-center py-1.5 px-2 rounded-lg bg-neutral-950 border border-neutral-800">
+                    <div className="w-20 text-center py-1.5 px-2 rounded-lg bg-[#090A0E] border border-white/[0.08]">
                       <span className="text-xs font-bold text-amber-400">{startTime}</span>
                       <span className="text-[10px] text-neutral-500 block">{endTime}</span>
                     </div>

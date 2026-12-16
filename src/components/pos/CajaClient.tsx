@@ -109,7 +109,7 @@ export default function CajaClient({
             <>
               <Link
                 href={`/app/${slug}/pos`}
-                className="py-2 px-3.5 rounded-lg bg-neutral-900 border border-neutral-800 hover:bg-neutral-800 text-neutral-200 text-xs font-semibold transition flex items-center gap-1.5"
+                className="py-2 px-3.5 rounded-lg bg-[#0D0E15] border border-white/[0.08] hover:bg-white/[0.06] text-neutral-200 text-xs font-semibold transition flex items-center gap-1.5"
               >
                 <CreditCard className="w-4 h-4 text-amber-400" />
                 <span>Cobrar en POS</span>
@@ -143,8 +143,8 @@ export default function CajaClient({
 
       {/* Main Shift Status Card */}
       {currentShift ? (
-        <div className="bg-neutral-900/60 border border-neutral-800/80 rounded-2xl p-6 space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-neutral-800">
+        <div className="bg-[#0D0E15] border border-white/[0.08] rounded-2xl p-6 space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-white/[0.06]">
             <div className="flex items-center gap-3">
               <div className="w-3 h-3 rounded-full bg-emerald-400 animate-pulse" />
               <div>
@@ -158,7 +158,7 @@ export default function CajaClient({
             </div>
 
             {currentShift.notes && (
-              <span className="text-xs text-neutral-400 italic bg-neutral-950 px-3 py-1 rounded-lg border border-neutral-800">
+              <span className="text-xs text-neutral-400 italic bg-[#090A0E] px-3 py-1 rounded-lg border border-white/[0.08]">
                 &ldquo;{currentShift.notes}&rdquo;
               </span>
             )}
@@ -178,7 +178,7 @@ export default function CajaClient({
           />
         </div>
       ) : (
-        <div className="py-14 text-center border border-dashed border-neutral-800 rounded-2xl bg-neutral-900/30 p-6">
+        <div className="py-14 text-center border border-dashed border-white/[0.08] rounded-2xl bg-[#0D0E15] p-6">
           <Wallet className="w-12 h-12 text-neutral-600 mx-auto mb-3" />
           <h3 className="text-base font-bold text-white">No hay ningún turno de caja abierto</h3>
           <p className="text-xs text-neutral-400 mt-1 max-w-sm mx-auto">
@@ -196,8 +196,8 @@ export default function CajaClient({
 
       {/* Sales & Cash Movements of current shift */}
       {currentShift && (
-        <div className="bg-neutral-900/60 border border-neutral-800/80 rounded-2xl p-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 pb-4 border-b border-neutral-800">
+        <div className="bg-[#0D0E15] border border-white/[0.08] rounded-2xl p-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 pb-4 border-b border-white/[0.06]">
             <div className="flex items-center gap-2">
               <button
                 type="button"
@@ -205,7 +205,7 @@ export default function CajaClient({
                 className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-2 cursor-pointer ${
                   activeTab === 'SALES'
                     ? 'bg-amber-500 text-black shadow-md shadow-amber-500/20'
-                    : 'bg-neutral-800/80 text-neutral-400 hover:text-white hover:bg-neutral-800'
+                    : 'bg-[#090A0E] border border-white/[0.08] text-neutral-400 hover:text-white hover:bg-white/[0.06]'
                 }`}
               >
                 <Receipt className="w-3.5 h-3.5" />
@@ -217,7 +217,7 @@ export default function CajaClient({
                 className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-2 cursor-pointer ${
                   activeTab === 'MOVEMENTS'
                     ? 'bg-rose-500 text-white shadow-md shadow-rose-500/20'
-                    : 'bg-neutral-800/80 text-neutral-400 hover:text-white hover:bg-neutral-800'
+                    : 'bg-[#090A0E] border border-white/[0.08] text-neutral-400 hover:text-white hover:bg-white/[0.06]'
                 }`}
               >
                 <TrendingDown className="w-3.5 h-3.5" />

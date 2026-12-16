@@ -14,7 +14,7 @@ export default function ClientsMetrics({
 }: ClientsMetricsProps) {
   return (
     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-      <div className="bg-neutral-900/60 border border-neutral-800/80 rounded-xl p-3.5 flex items-center justify-between">
+      <div className="bg-[#0D0E15] border border-white/[0.08] rounded-xl p-3.5 flex items-center justify-between">
         <div>
           <span className="text-xs text-neutral-400 font-medium">Clientes Totales</span>
           <p className="text-xl font-bold text-white mt-0.5">{totalClients}</p>
@@ -24,7 +24,7 @@ export default function ClientsMetrics({
         </div>
       </div>
 
-      <div className="bg-neutral-900/60 border border-neutral-800/80 rounded-xl p-3.5 flex items-center justify-between">
+      <div className="bg-[#0D0E15] border border-white/[0.08] rounded-xl p-3.5 flex items-center justify-between">
         <div>
           <span className="text-xs text-neutral-400 font-medium">Visitas Acumuladas</span>
           <p className="text-xl font-bold text-amber-400 mt-0.5">{totalVisits}</p>
@@ -34,7 +34,7 @@ export default function ClientsMetrics({
         </div>
       </div>
 
-      <div className="bg-neutral-900/60 border border-neutral-800/80 rounded-xl p-3.5 flex items-center justify-between">
+      <div className="bg-[#0D0E15] border border-white/[0.08] rounded-xl p-3.5 flex items-center justify-between">
         <div>
           <span className="text-xs text-neutral-400 font-medium">Facturación Histórica</span>
           <p className="text-xl font-bold text-emerald-400 mt-0.5">{formatPrice(totalSpent)}</p>

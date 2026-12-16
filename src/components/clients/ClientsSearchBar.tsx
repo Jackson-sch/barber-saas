@@ -16,7 +16,7 @@ export default function ClientsSearchBar({
   onViewModeChange,
 }: ClientsSearchBarProps) {
   return (
-    <div className="bg-neutral-900/60 border border-neutral-800/80 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <div className="bg-[#0D0E15] border border-white/[0.08] rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <span className="text-xs text-neutral-400 font-medium">
         Mostrando: <strong className="text-white">{filteredCount}</strong> clientes
       </span>
@@ -30,7 +30,7 @@ export default function ClientsSearchBar({
             placeholder="Buscar por nombre o celular..."
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
-            className="w-full pl-9 pr-3 py-1.5 rounded-lg bg-neutral-950 border border-neutral-800 text-white placeholder-neutral-500 text-xs focus:outline-none focus:border-amber-500 transition"
+            className="w-full pl-9 pr-3 py-1.5 rounded-lg bg-[#090A0E] border border-white/[0.08] text-white placeholder-neutral-500 text-xs focus:outline-none focus:border-amber-500 transition"
           />
         </div>
 
@@ -38,7 +38,7 @@ export default function ClientsSearchBar({
         <div
           role="group"
           aria-label="Cambiar modo de visualización"
-          className="inline-flex items-center p-1 rounded-lg bg-neutral-950 border border-neutral-800 self-start sm:self-auto shrink-0"
+          className="inline-flex items-center p-1 rounded-lg bg-[#090A0E] border border-white/[0.08] self-start sm:self-auto shrink-0"
         >
           <button
             type="button"

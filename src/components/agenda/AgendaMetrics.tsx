@@ -14,7 +14,7 @@ export default function AgendaMetrics({
 }: AgendaMetricsProps) {
   return (
     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-      <div className="bg-neutral-900/60 border border-neutral-800/80 rounded-xl p-3.5 flex items-center justify-between">
+      <div className="bg-[#0D0E15] border border-white/[0.08] rounded-xl p-3.5 flex items-center justify-between">
         <div>
           <span className="text-xs text-neutral-400">Total Programadas</span>
           <p className="text-xl font-bold text-white mt-0.5">{totalBookings}</p>
@@ -24,7 +24,7 @@ export default function AgendaMetrics({
         </div>
       </div>
 
-      <div className="bg-neutral-900/60 border border-neutral-800/80 rounded-xl p-3.5 flex items-center justify-between">
+      <div className="bg-[#0D0E15] border border-white/[0.08] rounded-xl p-3.5 flex items-center justify-between">
         <div>
           <span className="text-xs text-neutral-400">Activas o Realizadas</span>
           <p className="text-xl font-bold text-emerald-400 mt-0.5">{confirmedOrInProgress}</p>
@@ -34,7 +34,7 @@ export default function AgendaMetrics({
         </div>
       </div>
 
-      <div className="bg-neutral-900/60 border border-neutral-800/80 rounded-xl p-3.5 flex items-center justify-between">
+      <div className="bg-[#0D0E15] border border-white/[0.08] rounded-xl p-3.5 flex items-center justify-between">
         <div>
           <span className="text-xs text-neutral-400">Proyección del Día</span>
           <p className="text-xl font-bold text-amber-400 mt-0.5">{formatPrice(estimatedRevenue)}</p>

@@ -62,7 +62,7 @@ export default function ClientsGrid({
 
   if (totalClients === 0) {
     return (
-      <div className="py-16 text-center border border-dashed border-neutral-800 rounded-2xl bg-neutral-900/30">
+      <div className="py-16 text-center border border-dashed border-white/[0.08] rounded-2xl bg-[#0D0E15]">
         <Users className="w-10 h-10 text-neutral-600 mx-auto mb-3" />
         <h3 className="text-sm font-semibold text-white">No se encontraron clientes</h3>
         <p className="text-xs text-neutral-400 mt-1 max-w-sm mx-auto">
@@ -97,7 +97,7 @@ export default function ClientsGrid({
         return (
           <div
             key={client.id}
-            className="bg-neutral-900/70 border border-neutral-800/80 hover:border-neutral-700 rounded-2xl p-5 transition flex flex-col justify-between"
+            className="bg-[#0D0E15] border border-white/[0.08] hover:border-white/[0.16] rounded-2xl p-5 transition flex flex-col justify-between"
           >
             <div>
               {/* Top: Avatar & Name */}
@@ -131,8 +131,8 @@ export default function ClientsGrid({
               </div>
 
               {/* Visit Stats */}
-              <div className="grid grid-cols-2 gap-2 mt-4 pt-3 border-t border-neutral-800/60 text-xs">
-                <div className="p-2 rounded-lg bg-neutral-950/60 border border-neutral-800/60">
+              <div className="grid grid-cols-2 gap-2 mt-4 pt-3 border-t border-white/[0.06] text-xs">
+                <div className="p-2 rounded-lg bg-[#090A0E] border border-white/[0.06]">
                   <span className="text-[10px] text-neutral-500 uppercase tracking-wider block">
                     Visitas
                   </span>
@@ -141,7 +141,7 @@ export default function ClientsGrid({
                   </span>
                 </div>
 
-                <div className="p-2 rounded-lg bg-neutral-950/60 border border-neutral-800/60">
+                <div className="p-2 rounded-lg bg-[#090A0E] border border-white/[0.06]">
                   <span className="text-[10px] text-neutral-500 uppercase tracking-wider block">
                     Gasto Total
                   </span>
@@ -165,7 +165,7 @@ export default function ClientsGrid({
                     className={`mt-3 p-2.5 rounded-xl border transition cursor-pointer ${
                       isReady
                         ? 'bg-amber-500/15 border-amber-500/40 hover:bg-amber-500/25 shadow-sm shadow-amber-500/10'
-                        : 'bg-neutral-950/70 border-neutral-800/80 hover:border-neutral-700'
+                        : 'bg-[#090A0E] border-white/[0.06] hover:border-white/[0.14]'
                     }`}
                     title="Ver tarjeta digital de fidelidad"
                   >
@@ -178,7 +178,7 @@ export default function ClientsGrid({
                         className={`font-bold font-mono px-1.5 py-0.2 rounded text-[10px] inline-flex items-center gap-1 ${
                           isReady
                             ? 'bg-amber-400 text-black animate-pulse'
-                            : 'text-neutral-300 bg-neutral-900 border border-neutral-800'
+                            : 'text-neutral-300 bg-[#0D0E15] border border-white/[0.08]'
                         }`}
                       >
                         {isReady ? (
@@ -213,7 +213,7 @@ export default function ClientsGrid({
                     </span>
                   ) : null}
                   {prefs?.hair_guard_number ? (
-                    <span className="px-2 py-0.5 rounded-md bg-neutral-950 border border-neutral-800 text-neutral-300 text-[11px]">
+                    <span className="px-2 py-0.5 rounded-md bg-[#090A0E] border border-white/[0.08] text-neutral-300 text-[11px]">
                       Peine: {prefs.hair_guard_number}
                     </span>
                   ) : null}
@@ -232,7 +232,7 @@ export default function ClientsGrid({
             </div>
 
             {/* Card Actions */}
-            <div className="mt-5 pt-3 border-t border-neutral-800/60 flex items-center justify-between">
+            <div className="mt-5 pt-3 border-t border-white/[0.06] flex items-center justify-between">
               <div className="flex items-center gap-1.5">
                 <button
                   type="button"
@@ -246,7 +246,7 @@ export default function ClientsGrid({
                 <button
                   type="button"
                   onClick={() => onOpenHistory(client)}
-                  className="py-1.5 px-2 rounded-lg bg-neutral-900 hover:bg-neutral-800 text-neutral-300 border border-neutral-800 text-xs font-semibold flex items-center gap-1 transition cursor-pointer"
+                  className="py-1.5 px-2 rounded-lg bg-[#090A0E] hover:bg-white/[0.06] text-neutral-300 border border-white/[0.08] text-xs font-semibold flex items-center gap-1 transition cursor-pointer"
                   title="Ver historial de citas y servicios"
                 >
                   <History className="w-3.5 h-3.5 text-amber-400" />
@@ -257,7 +257,7 @@ export default function ClientsGrid({
                   <button
                     type="button"
                     onClick={() => onOpenLoyalty(client)}
-                    className="py-1.5 px-2 rounded-lg bg-neutral-900 hover:bg-neutral-800 text-neutral-300 border border-neutral-800 text-xs font-semibold flex items-center gap-1 transition cursor-pointer"
+                    className="py-1.5 px-2 rounded-lg bg-[#090A0E] hover:bg-white/[0.06] text-neutral-300 border border-white/[0.08] text-xs font-semibold flex items-center gap-1 transition cursor-pointer"
                     title="Ver tarjeta de fidelidad y movimientos"
                   >
                     <Award className="w-3.5 h-3.5 text-amber-400" />
@@ -291,7 +291,7 @@ export default function ClientsGrid({
       </div>
 
       {/* Paginación de Tarjetas */}
-      <div className="px-4 py-3 rounded-xl bg-neutral-900/60 border border-neutral-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+      <div className="px-4 py-3 rounded-xl bg-[#0D0E15] border border-white/[0.08] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
         <div className="flex items-center flex-wrap gap-3 text-neutral-400">
           <span>
             Mostrando <strong className="text-white">{startRow}</strong>–
@@ -308,7 +308,7 @@ export default function ClientsGrid({
                 setPageSize(Number(e.target.value))
                 setPageIndex(0)
               }}
-              className="px-2 py-1 rounded-lg bg-neutral-950 border border-neutral-800 text-white text-xs font-mono focus:outline-none focus:border-amber-500 cursor-pointer"
+              className="px-2 py-1 rounded-lg bg-[#090A0E] border border-white/[0.1] text-white text-xs font-mono focus:outline-none focus:border-amber-500 cursor-pointer"
             >
               {[6, 9, 12, 24].map((size) => (
                 <option key={size} value={size}>

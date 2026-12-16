@@ -8,7 +8,7 @@ interface PastShiftsTableProps {
 
 export default function PastShiftsTable({ shifts }: PastShiftsTableProps) {
   return (
-    <div className="bg-neutral-900/60 border border-neutral-800/80 rounded-2xl p-6">
+    <div className="bg-[#0D0E15] border border-white/[0.08] rounded-2xl p-6">
       <div className="flex items-center gap-2 mb-4">
         <History className="w-4 h-4 text-amber-400" />
         <h3 className="font-semibold text-white text-sm">Historial de Turnos Cerrados</h3>
@@ -19,7 +19,7 @@ export default function PastShiftsTable({ shifts }: PastShiftsTableProps) {
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="text-[11px] text-neutral-400 uppercase tracking-wider border-b border-neutral-800">
+            <thead className="text-[11px] text-neutral-400 uppercase tracking-wider border-b border-white/[0.08]">
               <tr>
                 <th className="pb-3">Apertura</th>
                 <th className="pb-3">Cierre</th>
@@ -30,14 +30,14 @@ export default function PastShiftsTable({ shifts }: PastShiftsTableProps) {
                 <th className="pb-3">Notas</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-neutral-800/60">
+            <tbody className="divide-y divide-white/[0.06]">
               {shifts.map((sh) => {
                 const openedDate = formatDateTime(sh.opened_at)
                 const closedDate = sh.closed_at ? formatTimeOnly(sh.closed_at) : '-'
                 const diff = Number(sh.difference || 0)
 
                 return (
-                  <tr key={sh.id} className="text-neutral-300 hover:bg-neutral-800/30 transition">
+                  <tr key={sh.id} className="text-neutral-300 hover:bg-white/[0.025] transition">
                     <td className="py-3 font-medium text-white">{openedDate}</td>
                     <td className="py-3">{closedDate}</td>
                     <td className="py-3">{formatPrice(Number(sh.initial_cash))}</td>

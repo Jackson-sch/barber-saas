@@ -17,7 +17,7 @@ export default function CajaMovementsList({
 }: CajaMovementsListProps) {
   if (movements.length === 0) {
     return (
-      <div className="py-10 text-center border border-dashed border-neutral-800/60 rounded-xl space-y-2">
+      <div className="py-10 text-center border border-dashed border-white/[0.06] rounded-xl space-y-2">
         <p className="text-xs text-neutral-500">No hay gastos ni salidas manuales de caja en este turno.</p>
         <button
           type="button"
@@ -32,7 +32,7 @@ export default function CajaMovementsList({
   }
 
   return (
-    <div className="divide-y divide-neutral-800 max-h-80 overflow-y-auto">
+    <div className="divide-y divide-white/[0.06] max-h-80 overflow-y-auto">
       {movements.map((mov) => {
         const timeStr = formatTimeOnly(mov.created_at)
         const isExpense = mov.type === 'EXPENSE'

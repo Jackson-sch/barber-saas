@@ -267,7 +267,7 @@ export default function SalonSettingsClient({ organization, isOwner, slug }: Sal
   }
 
   return (
-    <div className="space-y-6 max-w-4xl">
+    <div className="space-y-6">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-white/[0.08]">
         <div>
@@ -289,7 +289,7 @@ export default function SalonSettingsClient({ organization, isOwner, slug }: Sal
         <Link
           href={`/reservar/${slug}`}
           target="_blank"
-          className="py-2.5 px-4 rounded-xl bg-[#12131A] border border-white/10 hover:bg-[#1A1D2B] text-neutral-200 text-xs font-medium transition flex items-center gap-2 shadow-sm self-start sm:self-auto"
+          className="py-2.5 px-4 rounded-xl bg-[#0D0E15] border border-white/[0.08] hover:bg-white/[0.06] text-neutral-200 text-xs font-medium transition flex items-center gap-2 shadow-sm self-start sm:self-auto"
         >
           <ExternalLink className="w-4 h-4 text-amber-400" />
           <span>Ver Portal Público</span>
@@ -323,7 +323,7 @@ export default function SalonSettingsClient({ organization, isOwner, slug }: Sal
       )}
 
       {/* Selector de Pestañas de Configuración (Grid responsivo para mostrar todas las opciones sin cortes) */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 p-1.5 rounded-2xl bg-[#090A0E] border border-white/[0.08] select-none">
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 p-1.5 rounded-2xl bg-[#0D0E15] border border-white/[0.08] select-none">
         {[
           {
             id: 'general',

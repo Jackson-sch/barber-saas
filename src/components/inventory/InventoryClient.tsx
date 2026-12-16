@@ -336,7 +336,7 @@ export default function InventoryClient({
 
       {/* KPI Stats Strip */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-        <div className="bg-[#12131A] border border-white/10 rounded-2xl p-4 flex items-center justify-between">
+        <div className="bg-[#0D0E15] border border-white/[0.08] rounded-2xl p-4 flex items-center justify-between">
           <div>
             <span className="text-xs text-neutral-400 font-medium">Productos Registrados</span>
             <p className="text-2xl font-extrabold text-white mt-0.5">{totalProducts}</p>
@@ -347,7 +347,7 @@ export default function InventoryClient({
           </div>
         </div>
 
-        <div className="bg-[#12131A] border border-white/10 rounded-2xl p-4 flex items-center justify-between">
+        <div className="bg-[#0D0E15] border border-white/[0.08] rounded-2xl p-4 flex items-center justify-between">
           <div>
             <span className="text-xs text-neutral-400 font-medium">Valoración de Stock</span>
             <p className="text-2xl font-extrabold text-emerald-400 font-mono mt-0.5">
@@ -362,7 +362,7 @@ export default function InventoryClient({
           </div>
         </div>
 
-        <div className="bg-[#12131A] border border-white/10 rounded-2xl p-4 flex items-center justify-between">
+        <div className="bg-[#0D0E15] border border-white/[0.08] rounded-2xl p-4 flex items-center justify-between">
           <div>
             <span className="text-xs text-neutral-400 font-medium">Stock Crítico / Agotados</span>
             <p
@@ -387,7 +387,7 @@ export default function InventoryClient({
       </div>
 
       {/* Barra de Filtros & Búsqueda */}
-      <div className="bg-[#12131A] border border-white/10 rounded-2xl p-3 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+      <div className="bg-[#0D0E15] border border-white/[0.08] rounded-2xl p-3 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
         {/* Tabs */}
         <div className="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0">
           <button
@@ -488,7 +488,7 @@ export default function InventoryClient({
 
       {/* Productos: Vista Tabla (TanStack) o Tarjetas Paginadas */}
       {filteredProducts.length === 0 ? (
-        <div className="bg-[#12131A] border border-white/10 rounded-2xl p-12 text-center">
+        <div className="bg-[#0D0E15] border border-white/[0.08] rounded-2xl p-12 text-center">
           <div className="w-12 h-12 rounded-2xl bg-white/[0.04] border border-white/10 flex items-center justify-center mx-auto text-neutral-500 mb-3">
             <Package className="w-6 h-6" />
           </div>
@@ -530,7 +530,7 @@ export default function InventoryClient({
             return (
               <div
                 key={prod.id}
-                className="bg-[#12131A] border border-white/10 rounded-2xl p-5 flex flex-col justify-between hover:border-white/20 transition group relative overflow-hidden"
+                className="bg-[#0D0E15] border border-white/[0.08] rounded-2xl p-5 flex flex-col justify-between hover:border-white/[0.16] transition group relative overflow-hidden"
               >
                 <div>
                   {/* Top Bar: Badges */}
@@ -679,7 +679,7 @@ export default function InventoryClient({
               setGridPageSize(size)
               setGridPageIndex(0)
             }}
-            className="rounded-2xl border border-white/10"
+            className="rounded-2xl border border-white/[0.08]"
           />
         </div>
       )}

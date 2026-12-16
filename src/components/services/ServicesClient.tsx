@@ -120,7 +120,7 @@ export default function ServicesClient({
         <div className="flex items-center gap-2.5">
           <button
             onClick={() => setIsCategoryModalOpen(true)}
-            className="py-2 px-3.5 rounded-lg bg-neutral-900 border border-neutral-800 hover:bg-neutral-800 text-neutral-200 text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer"
+            className="py-2 px-3.5 rounded-lg bg-[#0D0E15] border border-white/[0.08] hover:bg-white/[0.06] text-neutral-200 text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer"
           >
             <FolderTree className="w-4 h-4 text-amber-400" />
             <span>Categorías ({categories.length})</span>
@@ -136,7 +136,7 @@ export default function ServicesClient({
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="bg-neutral-900/60 border border-neutral-800/80 rounded-xl p-4 flex flex-col md:flex-row gap-4 justify-between items-stretch md:items-center">
+      <div className="bg-[#0D0E15] border border-white/[0.08] rounded-xl p-4 flex flex-col md:flex-row gap-4 justify-between items-stretch md:items-center">
         {/* Category Tabs */}
         <div className="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0 scrollbar-none">
           <button
@@ -144,7 +144,7 @@ export default function ServicesClient({
             className={`px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer whitespace-nowrap ${
               selectedCategory === 'ALL'
                 ? 'bg-amber-500 text-black font-semibold'
-                : 'bg-neutral-950 text-neutral-400 hover:text-white border border-neutral-800'
+                : 'bg-[#090A0E] text-neutral-400 hover:text-white border border-white/[0.08]'
             }`}
           >
             Todos ({services.length})
@@ -158,7 +158,7 @@ export default function ServicesClient({
                 className={`px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer whitespace-nowrap ${
                   selectedCategory === cat.id
                     ? 'bg-amber-500 text-black font-semibold'
-                    : 'bg-neutral-950 text-neutral-400 hover:text-white border border-neutral-800'
+                    : 'bg-[#090A0E] text-neutral-400 hover:text-white border border-white/[0.08]'
                 }`}
               >
                 {cat.name} ({count})
@@ -175,14 +175,14 @@ export default function ServicesClient({
             placeholder="Buscar por nombre..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-9 pr-3 py-1.5 rounded-lg bg-neutral-950 border border-neutral-800 text-white placeholder-neutral-500 text-xs focus:outline-none focus:border-amber-500 transition"
+            className="w-full pl-9 pr-3 py-1.5 rounded-lg bg-[#090A0E] border border-white/[0.08] text-white placeholder-neutral-500 text-xs focus:outline-none focus:border-amber-500 transition"
           />
         </div>
       </div>
 
       {/* Services Grid */}
       {filteredServices.length === 0 ? (
-        <div className="py-16 text-center border border-dashed border-neutral-800 rounded-2xl bg-neutral-900/30">
+        <div className="py-16 text-center border border-dashed border-white/[0.08] rounded-2xl bg-[#0D0E15]">
           <Scissors className="w-10 h-10 text-neutral-600 mx-auto mb-3" />
           <h3 className="text-sm font-semibold text-white">No se encontraron servicios</h3>
           <p className="text-xs text-neutral-400 mt-1 max-w-sm mx-auto">
@@ -207,8 +207,8 @@ export default function ServicesClient({
                 key={svc.id}
                 className={`rounded-2xl border p-5 transition flex flex-col justify-between ${
                   svc.is_active
-                    ? 'bg-neutral-900/70 border-neutral-800/80 hover:border-neutral-700'
-                    : 'bg-neutral-950/50 border-neutral-900 opacity-60'
+                    ? 'bg-[#0D0E15] border-white/[0.08] hover:border-white/[0.16]'
+                    : 'bg-[#0D0E15]/50 border-white/[0.05] opacity-60'
                 }`}
               >
                 <div>
@@ -237,7 +237,7 @@ export default function ServicesClient({
                     </p>
                   )}
 
-                  <div className="mt-4 pt-3 border-t border-neutral-800/60 flex items-center gap-4 text-xs text-neutral-400">
+                  <div className="mt-4 pt-3 border-t border-white/[0.06] flex items-center gap-4 text-xs text-neutral-400">
                     <div className="flex items-center gap-1.5">
                       <Clock className="w-3.5 h-3.5 text-neutral-500" />
                       <span>{formatMinutes(svc.duration_minutes)}</span>
@@ -250,7 +250,7 @@ export default function ServicesClient({
                 </div>
 
                 {/* Card Actions */}
-                <div className="mt-5 pt-3 border-t border-neutral-800/60 flex items-center justify-between">
+                <div className="mt-5 pt-3 border-t border-white/[0.06] flex items-center justify-between">
                   <button
                     type="button"
                     onClick={() => handleToggleStatus(svc)}

@@ -258,7 +258,7 @@ export default function ClientsTable({
   }, [loyaltyProgram, onDeletePrompt, onOpenEdit, onOpenHistory, onOpenLoyalty, onOpenTechSheet])
 
   const emptyState = (
-    <div className="py-16 text-center border border-dashed border-neutral-800 rounded-2xl bg-neutral-900/30">
+    <div className="py-16 text-center border border-dashed border-white/[0.08] rounded-2xl bg-[#0D0E15]">
       <Users className="w-10 h-10 text-neutral-600 mx-auto mb-3" />
       <h3 className="text-sm font-semibold text-white">No se encontraron clientes</h3>
       <p className="text-xs text-neutral-400 mt-1 max-w-sm mx-auto">

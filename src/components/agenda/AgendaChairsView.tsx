@@ -34,10 +34,10 @@ export default function AgendaChairsView({
         return (
           <div
             key={barber.id}
-            className="bg-neutral-900/50 border border-neutral-800/80 rounded-2xl p-4 flex flex-col min-h-[420px]"
+            className="bg-[#0D0E15] border border-white/[0.08] rounded-2xl p-4 flex flex-col min-h-[420px]"
           >
             {/* Barber Header */}
-            <div className="flex items-center justify-between pb-3 border-b border-neutral-800 mb-3">
+            <div className="flex items-center justify-between pb-3 border-b border-white/[0.06] mb-3">
               <div className="flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400 font-bold text-xs">
                   {barber.nickname ? barber.nickname.charAt(0) : barber.full_name.charAt(0)}
@@ -62,7 +62,7 @@ export default function AgendaChairsView({
             {/* Appointments in Chair */}
             <div className="space-y-2.5 flex-1">
               {barberAppointments.length === 0 ? (
-                <div className="h-48 flex flex-col items-center justify-center text-center p-4 border border-dashed border-neutral-800/60 rounded-xl">
+                <div className="h-48 flex flex-col items-center justify-center text-center p-4 border border-dashed border-white/[0.06] rounded-xl">
                   <Clock className="w-6 h-6 text-neutral-600 mb-1" />
                   <span className="text-xs text-neutral-500">Sin citas para hoy</span>
                   <button
@@ -82,7 +82,7 @@ export default function AgendaChairsView({
                     <div
                       key={app.id}
                       onClick={() => onSelectAppointment(app)}
-                      className={`p-3 rounded-xl border bg-neutral-950/70 hover:border-neutral-600 transition cursor-pointer group ${statusStyle.border}`}
+                      className={`p-3 rounded-xl border bg-[#090A0E] hover:border-neutral-600 transition cursor-pointer group ${statusStyle.border}`}
                     >
                       <div className="flex items-center justify-between mb-1.5">
                         <span className="text-xs font-bold text-amber-400">
@@ -103,7 +103,7 @@ export default function AgendaChairsView({
                         {app.service?.name}
                       </p>
 
-                      <div className="flex items-center justify-between text-[11px] text-neutral-400 mt-2 pt-2 border-t border-neutral-800/60">
+                      <div className="flex items-center justify-between text-[11px] text-neutral-400 mt-2 pt-2 border-t border-white/[0.06]">
                         <div className="flex items-center gap-1.5">
                           <span>{app.service?.duration_minutes} min</span>
                           {app.client?.phone && (

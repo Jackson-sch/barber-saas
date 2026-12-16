@@ -21,7 +21,7 @@ export default function AgendaBarberTabs({
         className={`px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer whitespace-nowrap ${
           selectedBarberId === 'ALL'
             ? 'bg-amber-500 text-black font-semibold'
-            : 'bg-neutral-950 text-neutral-400 hover:text-white border border-neutral-800'
+            : 'bg-[#0D0E15] text-neutral-400 hover:text-white border border-white/[0.08]'
         }`}
       >
         Todos los Barberos ({initialAppointments.length})
@@ -36,7 +36,7 @@ export default function AgendaBarberTabs({
             className={`px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer whitespace-nowrap ${
               selectedBarberId === b.id
                 ? 'bg-amber-500 text-black font-semibold'
-                : 'bg-neutral-950 text-neutral-400 hover:text-white border border-neutral-800'
+                : 'bg-[#0D0E15] text-neutral-400 hover:text-white border border-white/[0.08]'
             }`}
           >
             {b.nickname || b.full_name} ({count})
