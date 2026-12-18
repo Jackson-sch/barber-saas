@@ -17,6 +17,7 @@ import {
 import { formatWhatsAppUrl } from '@/lib/whatsapp'
 import { formatPersonName } from '@/lib/utils'
 import Link from 'next/link'
+import { ThemeToggle } from '@/components/theme/ThemeToggle'
 
 interface BookingPageProps {
   params: Promise<{ slug: string }>
@@ -66,9 +67,13 @@ export default async function PublicBookingPage({ params }: BookingPageProps) {
 
   if (!org.is_active) {
     return (
-      <div className="min-h-screen bg-[#07080B] text-white flex flex-col justify-between items-center py-16 px-4 text-center selection:bg-amber-500 selection:text-black">
-        <div className="max-w-md my-auto space-y-4">
-          <div className="w-16 h-16 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-400 flex items-center justify-center mx-auto shadow-xl">
+      <div className="min-h-screen bg-[#07080B] booking-platinum text-white flex flex-col justify-between items-center py-16 px-4 text-center relative overflow-hidden selection:bg-amber-500 selection:text-black">
+        <div
+          aria-hidden="true"
+          className="fixed inset-0 pointer-events-none hidden light:block platinum-grain z-0"
+        />
+        <div className="max-w-md my-auto space-y-4 relative z-10 platinum-card rounded-3xl p-8 border border-white/10">
+          <div className="w-16 h-16 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-400 light:platinum-icon-pill flex items-center justify-center mx-auto shadow-xl">
             <AlertCircle className="w-8 h-8" />
           </div>
           <h1 className="text-2xl font-bold text-white tracking-tight">{org.name}</h1>
@@ -79,7 +84,7 @@ export default async function PublicBookingPage({ params }: BookingPageProps) {
             <div className="pt-2">
               <a
                 href={`tel:${org.phone}`}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-neutral-900 border border-white/10 text-xs text-amber-400 hover:text-amber-300 transition"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-neutral-900 border border-white/10 platinum-surface text-xs text-amber-400 hover:text-amber-300 transition"
               >
                 <Phone className="w-3.5 h-3.5" />
                 <span>Llamar al {org.phone}</span>
@@ -88,7 +93,7 @@ export default async function PublicBookingPage({ params }: BookingPageProps) {
           )}
         </div>
 
-        <footer className="text-xs text-neutral-600">
+        <footer className="text-xs text-neutral-600 relative z-10">
           BarberOS • Software de Gestión para Barberías
         </footer>
       </div>
@@ -132,19 +137,25 @@ export default async function PublicBookingPage({ params }: BookingPageProps) {
   }))
 
   return (
-    <div className="min-h-screen bg-[#07080B] text-neutral-100 flex flex-col relative selection:bg-amber-500 selection:text-black">
+    <div className="min-h-screen bg-[#07080B] booking-platinum text-neutral-100 flex flex-col relative selection:bg-amber-500 selection:text-black">
+      {/* Mineral Grain + Brushed Platinum Texture (Light Mode Only) */}
+      <div
+        aria-hidden="true"
+        className="fixed inset-0 pointer-events-none hidden light:block platinum-grain z-0"
+      />
+
       {/* Subtle Ambient Glow */}
       <div
-        className="fixed top-0 left-1/2 -translate-x-1/2 w-full max-w-4xl h-[360px] rounded-full blur-[130px] pointer-events-none opacity-15"
+        className="fixed top-0 left-1/2 -translate-x-1/2 w-full max-w-4xl h-90 rounded-full blur-[130px] pointer-events-none opacity-15 light:hidden"
         style={{ background: `radial-gradient(circle, ${primaryColor} 0%, transparent 70%)` }}
       />
 
       {/* Sticky Minimal Header */}
-      <header className="sticky top-0 z-40 bg-[#07080B]/90 backdrop-blur-xl border-b border-white/[0.07]">
+      <header className="sticky top-0 z-40 bg-[#07080B]/90 backdrop-blur-xl border-b border-white/[0.07] light:bg-white/75 light:backdrop-blur-2xl light:border-slate-300/80 light:shadow-[0_1px_0_rgba(255,255,255,0.85),0_10px_28px_-18px_rgba(15,23,42,0.14)]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-15 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
             <div
-              className="w-9 h-9 rounded-xl border flex items-center justify-center font-bold text-sm overflow-hidden shrink-0"
+              className="w-9 h-9 rounded-xl border flex items-center justify-center font-bold text-sm overflow-hidden shrink-0 light:border-slate-300/90 light:bg-white light:shadow-xs"
               style={{
                 backgroundColor: `${primaryColor}15`,
                 borderColor: `${primaryColor}40`,
@@ -180,7 +191,7 @@ export default async function PublicBookingPage({ params }: BookingPageProps) {
                 rel="noopener noreferrer"
                 aria-label="Escribir por WhatsApp"
                 title="WhatsApp"
-                className="w-9 h-9 sm:w-auto sm:px-3 rounded-xl bg-white/[0.04] hover:bg-emerald-500/15 border border-white/10 hover:border-emerald-500/35 text-emerald-400 text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition"
+                className="w-9 h-9 sm:w-auto sm:px-3 rounded-xl bg-white/4 hover:bg-emerald-500/15 border border-white/10 hover:border-emerald-500/35 light:bg-white/85 light:hover:bg-white light:border-slate-300/80 light:shadow-xs text-emerald-400 text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition"
               >
                 <MessageCircle className="w-4 h-4 shrink-0" />
                 <span className="hidden sm:inline">WhatsApp</span>
@@ -192,37 +203,66 @@ export default async function PublicBookingPage({ params }: BookingPageProps) {
                 href={`tel:${org.phone}`}
                 aria-label="Llamar a la barbería"
                 title={`Llamar al ${org.phone}`}
-                className="w-9 h-9 rounded-xl bg-white/[0.04] hover:bg-amber-500/15 border border-white/10 hover:border-amber-500/35 text-amber-400 inline-flex items-center justify-center transition"
+                className="w-9 h-9 rounded-xl bg-white/4 hover:bg-amber-500/15 border border-white/10 hover:border-amber-500/35 light:bg-white/85 light:hover:bg-white light:border-slate-300/80 light:shadow-xs text-amber-400 inline-flex items-center justify-center transition"
               >
                 <Phone className="w-4 h-4" />
               </a>
             )}
+            <ThemeToggle className="light:bg-white/85 light:hover:bg-white light:border-slate-300/80 light:shadow-xs" />
           </div>
         </div>
       </header>
 
       {/* Main Content — Focused on Booking */}
-      <main className="relative z-10 max-w-6xl mx-auto w-full px-4 sm:px-6 pt-5 pb-12 space-y-5 flex-1">
+      <main className="relative z-10 max-w-6xl mx-auto w-full px-4 sm:px-6 pt-6 pb-12 space-y-6 flex-1">
         {/* Compact Salon Identity Strip */}
-        <section className="relative rounded-2xl overflow-hidden border border-white/[0.08] bg-[#0D0E15] px-5 py-4 sm:px-6 sm:py-5">
+        <section
+          className={`relative rounded-3xl overflow-hidden border border-white/8 bg-[#0D0E15] px-5 py-5 sm:px-7 sm:py-6 ${
+            bannerUrl
+              ? 'light:border-slate-300/80 light:shadow-[0_20px_42px_-24px_rgba(15,23,42,0.28)] light:ring-1 light:ring-inset light:ring-white/15'
+              : 'platinum-card'
+          }`}
+        >
           {bannerUrl && (
             <>
               <div
                 className="absolute inset-0 bg-cover bg-center opacity-35"
                 style={{ backgroundImage: `url(${bannerUrl})` }}
               />
-              <div className="absolute inset-0 bg-gradient-to-r from-[#07080B] via-[#07080B]/85 to-[#07080B]/55" />
+              <div className="absolute inset-0 bg-linear-to-r from-[#07080B] via-[#07080B]/85 to-[#07080B]/55 light:from-slate-950/90 light:via-slate-950/75 light:to-slate-950/45" />
             </>
           )}
 
           <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="min-w-0">
-              <h1 className="text-xl sm:text-2xl font-extrabold text-white tracking-tight truncate">
+              <span
+                className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-mono uppercase tracking-[0.16em] font-semibold mb-2 border ${
+                  bannerUrl
+                    ? 'bg-white/10 border-white/20 text-neutral-200 light:bg-white/15 light:border-white/25 light:text-white'
+                    : 'bg-white/5 border-white/10 text-neutral-300 light:bg-slate-100 light:border-slate-300/80 light:text-slate-600'
+                }`}
+              >
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                <span>Reserva Online 24/7</span>
+              </span>
+              <h1
+                className={`text-xl sm:text-2xl font-extrabold text-white tracking-tight truncate ${
+                  bannerUrl ? 'light:text-white' : ''
+                }`}
+              >
                 Reserva en {org.name}
               </h1>
               {org.address && (
-                <p className="text-xs text-neutral-400 mt-1 flex items-center gap-1.5 truncate">
-                  <MapPin className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                <p
+                  className={`text-xs text-neutral-400 mt-1 flex items-center gap-1.5 truncate ${
+                    bannerUrl ? 'light:text-slate-200' : ''
+                  }`}
+                >
+                  <MapPin
+                    className={`w-3.5 h-3.5 text-amber-400 shrink-0 ${
+                      bannerUrl ? 'light:text-white' : ''
+                    }`}
+                  />
                   <span className="truncate">
                     {org.address}
                     {org.city ? `, ${org.city}` : ''}
@@ -236,9 +276,15 @@ export default async function PublicBookingPage({ params }: BookingPageProps) {
                 href={mapsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 self-start sm:self-center px-3 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.1] border border-white/10 text-xs font-semibold text-neutral-200 hover:text-amber-400 transition shrink-0"
+                className={`inline-flex items-center gap-1.5 self-start sm:self-center px-3.5 py-2 rounded-xl border text-xs font-semibold transition shrink-0 ${
+                  bannerUrl
+                    ? 'bg-white/10 hover:bg-white/15 border-white/15 text-neutral-100 hover:text-amber-400 light:bg-white/12 light:hover:bg-white/20 light:border-white/25 light:text-white'
+                    : 'bg-white/6 hover:bg-white/10 border-white/10 text-neutral-200 hover:text-amber-400 platinum-surface'
+                }`}
               >
-                <Navigation className="w-3.5 h-3.5 text-amber-400" />
+                <Navigation
+                  className={`w-3.5 h-3.5 text-amber-400 ${bannerUrl ? 'light:text-white' : ''}`}
+                />
                 <span>Cómo llegar</span>
               </a>
             )}
@@ -302,15 +348,17 @@ export default async function PublicBookingPage({ params }: BookingPageProps) {
           {/* Compact Utility Sidebar */}
           <aside className="lg:col-span-4 space-y-4 lg:sticky lg:top-20">
             {/* Datos clave del salón */}
-            <div className="bg-[#0D0E15] border border-white/[0.08] rounded-2xl p-4 sm:p-5 space-y-3.5">
+            <div className="bg-[#0D0E15] border border-white/8 platinum-card rounded-3xl p-4 sm:p-5 space-y-3.5">
               <h2 className="text-xs font-bold text-neutral-300 uppercase tracking-wider">
                 Información del Salón
               </h2>
 
               <div className="space-y-2.5 text-xs">
-                <div className="flex items-center justify-between gap-2 py-2 border-b border-white/[0.06]">
-                  <span className="text-neutral-400 inline-flex items-center gap-1.5">
-                    <Clock className="w-3.5 h-3.5 text-amber-400" />
+                <div className="flex items-center justify-between gap-2 py-2 border-b border-white/6">
+                  <span className="text-neutral-400 inline-flex items-center gap-2">
+                    <span className="w-6 h-6 rounded-lg inline-flex items-center justify-center platinum-icon-pill dark:bg-white/[0.04] dark:border dark:border-white/10">
+                      <Clock className="w-3.5 h-3.5 text-amber-400" />
+                    </span>
                     Horario
                   </span>
                   <span className="font-mono font-semibold text-white">
@@ -319,9 +367,11 @@ export default async function PublicBookingPage({ params }: BookingPageProps) {
                 </div>
 
                 {org.phone && (
-                  <div className="flex items-center justify-between gap-2 py-2 border-b border-white/[0.06]">
-                    <span className="text-neutral-400 inline-flex items-center gap-1.5">
-                      <Phone className="w-3.5 h-3.5 text-amber-400" />
+                  <div className="flex items-center justify-between gap-2 py-2 border-b border-white/6">
+                    <span className="text-neutral-400 inline-flex items-center gap-2">
+                      <span className="w-6 h-6 rounded-lg inline-flex items-center justify-center platinum-icon-pill dark:bg-white/[0.04] dark:border dark:border-white/10">
+                        <Phone className="w-3.5 h-3.5 text-amber-400" />
+                      </span>
                       Teléfono
                     </span>
                     <a
@@ -334,9 +384,11 @@ export default async function PublicBookingPage({ params }: BookingPageProps) {
                 )}
 
                 {org.address && (
-                  <div className="flex items-start justify-between gap-3 py-2 border-b border-white/[0.06]">
-                    <span className="text-neutral-400 inline-flex items-center gap-1.5 shrink-0">
-                      <MapPin className="w-3.5 h-3.5 text-amber-400" />
+                  <div className="flex items-start justify-between gap-3 py-2 border-b border-white/6">
+                    <span className="text-neutral-400 inline-flex items-center gap-2 shrink-0">
+                      <span className="w-6 h-6 rounded-lg inline-flex items-center justify-center platinum-icon-pill dark:bg-white/[0.04] dark:border dark:border-white/10">
+                        <MapPin className="w-3.5 h-3.5 text-amber-400" />
+                      </span>
                       Dirección
                     </span>
                     <div className="text-right min-w-0">
@@ -360,8 +412,10 @@ export default async function PublicBookingPage({ params }: BookingPageProps) {
                 )}
 
                 <div className="pt-1">
-                  <span className="text-neutral-400 inline-flex items-center gap-1.5 mb-2">
-                    <CreditCard className="w-3.5 h-3.5 text-amber-400" />
+                  <span className="text-neutral-400 inline-flex items-center gap-2 mb-2">
+                    <span className="w-6 h-6 rounded-lg inline-flex items-center justify-center platinum-icon-pill dark:bg-white/[0.04] dark:border dark:border-white/10">
+                      <CreditCard className="w-3.5 h-3.5 text-amber-400" />
+                    </span>
                     Medios de pago
                   </span>
                   <div className="flex flex-wrap gap-1.5 text-[11px]">
@@ -371,10 +425,10 @@ export default async function PublicBookingPage({ params }: BookingPageProps) {
                     <span className="px-2.5 py-0.5 rounded-lg bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 font-medium">
                       Plin
                     </span>
-                    <span className="px-2.5 py-0.5 rounded-lg bg-white/[0.05] border border-white/[0.08] text-neutral-300 font-medium">
+                    <span className="px-2.5 py-0.5 rounded-lg bg-white/5 border border-white/8 text-neutral-300 font-medium">
                       Efectivo
                     </span>
-                    <span className="px-2.5 py-0.5 rounded-lg bg-white/[0.05] border border-white/[0.08] text-neutral-300 font-medium">
+                    <span className="px-2.5 py-0.5 rounded-lg bg-white/5 border border-white/8 text-neutral-300 font-medium">
                       Tarjeta
                     </span>
                   </div>
@@ -384,10 +438,12 @@ export default async function PublicBookingPage({ params }: BookingPageProps) {
 
             {/* Equipo disponible (chips compactos) */}
             {normalizedBarbers.length > 0 && (
-              <div className="bg-[#0D0E15] border border-white/[0.08] rounded-2xl p-4 sm:p-5 space-y-3">
+              <div className="bg-[#0D0E15] border border-white/8 platinum-card rounded-3xl p-4 sm:p-5 space-y-3">
                 <div className="flex items-center justify-between">
-                  <h2 className="text-xs font-bold text-neutral-300 uppercase tracking-wider inline-flex items-center gap-1.5">
-                    <Scissors className="w-3.5 h-3.5 text-amber-400" />
+                  <h2 className="text-xs font-bold text-neutral-300 uppercase tracking-wider inline-flex items-center gap-2">
+                    <span className="w-6 h-6 rounded-lg inline-flex items-center justify-center platinum-icon-pill dark:bg-white/[0.04] dark:border dark:border-white/10">
+                      <Scissors className="w-3.5 h-3.5 text-amber-400" />
+                    </span>
                     Especialistas
                   </h2>
                   <span className="text-[11px] font-mono text-neutral-500">
@@ -399,7 +455,7 @@ export default async function PublicBookingPage({ params }: BookingPageProps) {
                   {normalizedBarbers.map((barber) => (
                     <div
                       key={barber.id}
-                      className="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-neutral-950 border border-white/[0.06]"
+                      className="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-neutral-950 border border-white/6 platinum-surface transition"
                     >
                       <span className="w-6 h-6 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-400 font-bold text-[11px] flex items-center justify-center shrink-0 overflow-hidden">
                         {barber.avatar_url || barber.portrait_url ? (
@@ -425,7 +481,7 @@ export default async function PublicBookingPage({ params }: BookingPageProps) {
       </main>
 
       {/* Minimal Footer */}
-      <footer className="relative z-10 text-center text-[11px] text-neutral-500 py-5 border-t border-white/[0.06] max-w-6xl mx-auto w-full px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+      <footer className="relative z-10 text-center text-[11px] text-neutral-500 py-5 border-t border-white/6 light:border-slate-300/70 max-w-6xl mx-auto w-full px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
         <span>
           © {new Date().getFullYear()} {org.name}
         </span>

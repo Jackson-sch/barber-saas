@@ -12,14 +12,14 @@ export default function LandingHero() {
         <img
           src="/images/barber-hero.jpg"
           alt="Barbero profesional cortando con tijeras y perfilando en salón"
-          className="w-full h-full object-cover object-[50%_25%] opacity-30 filter brightness-105 contrast-115"
+          className="w-full h-full object-cover object-[50%_25%] opacity-30 light:opacity-15 filter brightness-105 contrast-115"
         />
-        {/* Cinematic gradient fade: seamless blend into luxury dark background #07080B */}
-        <div className="absolute inset-0 bg-gradient-to-b from-[#07080B]/75 via-[#07080B]/55 to-[#07080B]" />
+        {/* Cinematic gradient fade: seamless blend into background */}
+        <div className="absolute inset-0 bg-gradient-to-b from-[#07080B]/75 via-[#07080B]/55 to-[#07080B] light:from-[#F4F6F9]/85 light:via-[#F4F6F9]/75 light:to-[#F4F6F9]" />
         {/* Radial spotlight vignette */}
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_25%,#07080B_85%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_25%,#07080B_85%)] light:hidden" />
         {/* Warm amber ambient light glow */}
-        <div className="absolute top-1/3 left-1/2 -translate-x-1/2 w-[700px] h-[350px] bg-amber-500/15 rounded-full blur-[130px]" />
+        <div className="absolute top-1/3 left-1/2 -translate-x-1/2 w-[700px] h-[350px] bg-amber-500/15 rounded-full blur-[130px] light:hidden" />
       </div>
 
       <div className="relative z-10 max-w-5xl mx-auto text-center">

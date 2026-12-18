@@ -18,6 +18,7 @@ import {
   CheckCircle2,
 } from 'lucide-react'
 import ForgotPasswordModal from './ForgotPasswordModal'
+import { ThemeToggle } from '@/components/theme/ThemeToggle'
 
 export default function LoginForm() {
   const searchParams = useSearchParams()
@@ -105,10 +106,10 @@ export default function LoginForm() {
       className="w-full lg:w-1/2 xl:w-[48%] flex flex-col justify-between p-6 sm:p-10 xl:p-16 min-h-screen bg-[#07080B] relative z-10 selection:bg-amber-500 selection:text-black"
     >
       {/* Background ambient lighting */}
-      <div className="absolute top-0 right-0 w-96 h-96 bg-amber-500/5 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute top-0 right-0 w-96 h-96 bg-amber-500/5 rounded-full blur-3xl pointer-events-none light:hidden" />
 
       {/* Top Header Navigation */}
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-3">
         <Link
           href="/"
           className="inline-flex items-center gap-2 text-xs text-neutral-400 hover:text-white transition group py-1"
@@ -117,9 +118,12 @@ export default function LoginForm() {
           <span>Volver al inicio</span>
         </Link>
 
-        {/* Mobile Brand (visible when showcase is hidden) */}
-        <div className="lg:hidden">
-          <BrandLogo size={30} compact />
+        <div className="flex items-center gap-2.5">
+          {/* Mobile Brand (visible when showcase is hidden) */}
+          <div className="lg:hidden">
+            <BrandLogo size={30} compact />
+          </div>
+          <ThemeToggle />
         </div>
       </div>
 

@@ -4,6 +4,7 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { Menu, X, ArrowRight, Sparkles } from 'lucide-react'
 import { BrandLogo } from '@/components/ui/BrandLogo'
+import { ThemeToggle } from '@/components/theme/ThemeToggle'
 
 export default function LandingHeader() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
@@ -38,6 +39,7 @@ export default function LandingHeader() {
 
         {/* Desktop CTA Action Buttons */}
         <div className="hidden sm:flex items-center gap-3">
+          <ThemeToggle />
           <Link
             href="/login"
             className="text-xs font-bold text-neutral-300 hover:text-white px-3.5 py-2 rounded-xl hover:bg-white/[0.04] transition font-mono"
@@ -55,6 +57,7 @@ export default function LandingHeader() {
 
         {/* Mobile Hamburger Toggle Button */}
         <div className="flex items-center gap-2 sm:hidden">
+          <ThemeToggle />
           <Link
             href="/registro-barberia"
             className="py-1.5 px-3 rounded-lg bg-amber-500 text-black text-xs font-bold"

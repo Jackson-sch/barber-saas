@@ -103,7 +103,7 @@ export default function StepClientDetails({
       </div>
 
       {/* Ticket preview */}
-      <div className="rounded-xl bg-[#090A0E] border border-white/10 p-3.5 text-xs space-y-1.5">
+      <div className="rounded-xl bg-[#090A0E] border border-white/10 light:bg-gradient-to-b light:from-slate-50 light:to-slate-100/80 light:border-slate-300/80 p-3.5 text-xs space-y-1.5">
         <div className="flex items-center justify-between text-neutral-400">
           <span>Servicio:</span>
           <span className="text-white font-medium">{activeServiceName}</span>
@@ -453,7 +453,7 @@ export default function StepClientDetails({
         <button
           type="button"
           onClick={onBack}
-          className="py-3 px-4 rounded-xl bg-neutral-900 border border-white/5 hover:bg-neutral-800 text-neutral-300 font-medium text-xs flex items-center gap-2 transition cursor-pointer"
+          className="py-3 px-4 rounded-xl bg-neutral-900 border border-white/5 hover:bg-neutral-800 platinum-surface text-neutral-300 font-medium text-xs flex items-center gap-2 transition cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Atrás</span>
@@ -465,7 +465,7 @@ export default function StepClientDetails({
           className={`flex-1 py-3.5 px-4 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition disabled:opacity-50 cursor-pointer shadow-lg ${
             paymentMode === 'QR_WALLET'
               ? 'bg-emerald-500 hover:bg-emerald-400 text-black shadow-emerald-500/20'
-              : 'bg-amber-500 hover:bg-amber-400 text-black shadow-amber-500/20'
+              : 'bg-amber-500 hover:bg-amber-400 platinum-cta text-black shadow-amber-500/20'
           }`}
         >
           {loading ? (

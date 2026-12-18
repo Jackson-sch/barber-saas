@@ -100,28 +100,28 @@ export function BrandLogo({
     <div className="inline-flex items-center gap-3 select-none group">
       <BrandMark
         size={size}
-        className="shrink-0 transition-transform duration-200 group-hover:scale-105 drop-shadow-[0_6px_18px_rgba(245,158,11,0.18)]"
+        className="shrink-0 transition-transform duration-200 group-hover:scale-105 drop-shadow-[0_6px_18px_rgba(245,158,11,0.18)] light:drop-shadow-none"
       />
       <div className="flex flex-col">
         <div className="flex items-center gap-2">
           <span
-            className={`font-black tracking-tight leading-none font-mono text-white ${
+            className={`font-black tracking-tight leading-none font-mono text-white light:text-slate-950 ${
               compact ? 'text-base' : 'text-xl'
             }`}
           >
             Barber
-            <span className="bg-gradient-to-r from-amber-300 via-amber-400 to-amber-500 bg-clip-text text-transparent">
+            <span className="bg-gradient-to-r from-amber-300 via-amber-400 to-amber-500 bg-clip-text text-transparent light:bg-none light:text-slate-600">
               OS
             </span>
           </span>
           {badge && (
-            <span className="px-1.5 py-0.5 rounded-md bg-amber-500/10 border border-amber-500/25 text-[9px] font-bold text-amber-300 font-mono uppercase tracking-wider">
+            <span className="px-1.5 py-0.5 rounded-md bg-amber-500/10 border border-amber-500/25 text-[9px] font-bold text-amber-300 light:bg-slate-100 light:border-slate-200 light:text-slate-700 font-mono uppercase tracking-wider">
               {badge}
             </span>
           )}
         </div>
         {subtitle && (
-          <span className="text-[10px] uppercase tracking-[0.18em] text-neutral-400 font-semibold mt-0.5">
+          <span className="text-[10px] uppercase tracking-[0.18em] text-neutral-400 light:text-slate-500 font-semibold mt-0.5">
             {subtitle}
           </span>
         )}

@@ -358,7 +358,7 @@ export function BookingWizard({ organization, services, barbers }: BookingWizard
   }
 
   return (
-    <div className="bg-[#12131A] border border-white/10 rounded-3xl p-5 sm:p-8 w-full max-w-2xl mx-auto shadow-2xl shadow-black/80 backdrop-blur-xl relative">
+    <div className="bg-[#12131A] border border-white/10 platinum-card rounded-3xl p-5 sm:p-8 w-full max-w-2xl mx-auto shadow-2xl shadow-black/80 backdrop-blur-xl relative">
       {/* Stepper Header */}
       <BookingStepperHeader currentStep={step} />
 

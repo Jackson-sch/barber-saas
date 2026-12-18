@@ -84,7 +84,7 @@ export default function PrintableReportModal({
               <div className="flex flex-col sm:flex-row justify-between items-start gap-4">
                 <div>
                   <div className="flex items-center gap-2 mb-1.5">
-                    <span className="px-2.5 py-0.5 rounded bg-neutral-900 text-amber-400 text-[11px] font-mono font-black uppercase tracking-wider">
+                    <span className="px-2.5 py-0.5 rounded bg-neutral-900 text-amber-400 light:bg-neutral-900 light:text-white text-[11px] font-mono font-black uppercase tracking-wider">
                       Reporte Financiero Oficial
                     </span>
                   </div>

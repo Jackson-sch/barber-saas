@@ -30,22 +30,22 @@ export default function AppointmentsTimeline({
   completedCount,
 }: AppointmentsTimelineProps) {
   return (
-    <div className="lg:col-span-8 bg-[#0D0E15] border border-white/[0.08] rounded-2xl p-5 sm:p-6 space-y-4">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-white/[0.06]">
+    <div className="lg:col-span-8 bg-[#0D0E15] border border-white/[0.08] light:bg-white light:border-slate-200 light:shadow-[0_1px_2px_rgba(15,23,42,0.04)] rounded-2xl p-5 sm:p-6 space-y-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-white/[0.06] light:border-slate-100">
         <div className="flex items-center gap-2">
-          <Clock className="w-4 h-4 text-amber-400" />
-          <h2 className="font-bold text-white text-base">Timeline de Turnos de Hoy</h2>
+          <Clock className="w-4 h-4 text-amber-400 light:text-slate-700" />
+          <h2 className="font-bold text-white light:text-slate-950 text-base">Timeline de Turnos de Hoy</h2>
         </div>
 
         {/* Filter Tabs */}
-        <div className="flex items-center gap-1 bg-[#090A0E] p-1 rounded-xl border border-white/[0.06] text-xs">
+        <div className="flex items-center gap-1 bg-[#090A0E] p-1 rounded-xl border border-white/[0.06] light:bg-slate-100 light:border-slate-200 text-xs">
           <button
             type="button"
             onClick={() => onFilterChange('ALL')}
             className={`px-2.5 py-1 rounded-lg font-medium transition cursor-pointer ${
               filter === 'ALL'
-                ? 'bg-amber-500 text-black font-bold'
-                : 'text-neutral-400 hover:text-white'
+                ? 'bg-amber-500 text-black font-bold light:bg-[#0F172A] light:text-white'
+                : 'text-neutral-400 hover:text-white light:text-slate-600 light:hover:text-slate-950'
             }`}
           >
             Todas ({totalCount})
@@ -55,8 +55,8 @@ export default function AppointmentsTimeline({
             onClick={() => onFilterChange('PENDING')}
             className={`px-2.5 py-1 rounded-lg font-medium transition cursor-pointer ${
               filter === 'PENDING'
-                ? 'bg-amber-500 text-black font-bold'
-                : 'text-neutral-400 hover:text-white'
+                ? 'bg-amber-500 text-black font-bold light:bg-[#0F172A] light:text-white'
+                : 'text-neutral-400 hover:text-white light:text-slate-600 light:hover:text-slate-950'
             }`}
           >
             Pendientes ({pendingCount})
@@ -66,8 +66,8 @@ export default function AppointmentsTimeline({
             onClick={() => onFilterChange('COMPLETED')}
             className={`px-2.5 py-1 rounded-lg font-medium transition cursor-pointer ${
               filter === 'COMPLETED'
-                ? 'bg-amber-500 text-black font-bold'
-                : 'text-neutral-400 hover:text-white'
+                ? 'bg-amber-500 text-black font-bold light:bg-[#0F172A] light:text-white'
+                : 'text-neutral-400 hover:text-white light:text-slate-600 light:hover:text-slate-950'
             }`}
           >
             Listas ({completedCount})
@@ -111,11 +111,11 @@ export default function AppointmentsTimeline({
             return (
               <div
                 key={app.id}
-                className="p-4 rounded-xl bg-[#090A0E] border border-white/[0.07] hover:border-white/[0.15] flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 transition"
+                className="p-4 rounded-xl bg-[#090A0E] border border-white/[0.07] hover:border-white/[0.15] light:bg-white light:border-slate-200 light:hover:border-slate-300 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 transition"
               >
                 <div className="flex items-start sm:items-center gap-3.5 min-w-0">
-                  <div className="w-16 text-center py-2 px-2.5 rounded-xl bg-neutral-900/90 border border-white/10 shrink-0">
-                    <span className="text-sm font-mono font-bold text-amber-400 block leading-none">
+                  <div className="w-16 text-center py-2 px-2.5 rounded-xl bg-neutral-900/90 border border-white/10 light:bg-slate-50 light:border-slate-200 shrink-0">
+                    <span className="text-sm font-mono font-bold text-amber-400 light:text-slate-900 block leading-none">
                       {startTime}
                     </span>
                     <span className="text-[10px] font-mono text-neutral-500 mt-1 block">

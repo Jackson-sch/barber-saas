@@ -258,9 +258,9 @@ export default function WhatsAppReminderModal({
             <label htmlFor="field" className="text-xs font-semibold text-neutral-300 block mb-2">
               Vista Previa en WhatsApp
             </label>
-            <div className="p-4 rounded-xl bg-[#0b141a] border border-[#1f2c34] relative overflow-hidden">
+            <div className="p-4 rounded-xl bg-[#0b141a] border border-[#1f2c34] light:bg-[#0b141a] light:border-[#1f2c34] relative overflow-hidden">
               {/* WhatsApp Chat Bubble */}
-              <div className="max-w-[90%] sm:max-w-[82%] ml-auto bg-[#005c4b] text-white p-3 rounded-2xl rounded-tr-none shadow-md space-y-2">
+              <div className="max-w-[90%] sm:max-w-[82%] ml-auto bg-[#005c4b] text-white light:bg-[#005c4b] light:text-white p-3 rounded-2xl rounded-tr-none shadow-md space-y-2">
                 <p className="text-xs leading-relaxed whitespace-pre-wrap">{customMessage}</p>
                 <div className="flex items-center justify-end gap-1 text-[10px] text-white/70">
                   <span>

@@ -16,6 +16,7 @@ import {
 } from 'lucide-react'
 import { logoutAction } from '@/actions/auth'
 import { BrandMark } from '@/components/ui/BrandLogo'
+import { ThemeToggle } from '@/components/theme/ThemeToggle'
 
 interface AdminSidebarProps {
   userEmail: string
@@ -92,6 +93,7 @@ export default function AdminSidebar({
         </Link>
 
         <div className="flex items-center gap-2">
+          <ThemeToggle />
           {(pendingPaymentsCount > 0 || pendingOrgsCount > 0) && (
             <Link
               href={pendingPaymentsCount > 0 ? '/admin/pagos' : '/admin/barberias'}
@@ -153,18 +155,20 @@ export default function AdminSidebar({
                       href={item.href}
                       className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition ${
                         active
-                          ? 'bg-amber-500 text-black shadow-lg shadow-amber-500/20'
-                          : 'text-neutral-300 hover:text-white hover:bg-white/[0.05]'
+                          ? 'bg-amber-500 text-black shadow-lg shadow-amber-500/20 light:bg-[#0F172A] light:text-white light:shadow-sm'
+                          : 'text-neutral-300 hover:text-white hover:bg-white/[0.05] light:text-slate-600 light:hover:text-slate-950 light:hover:bg-slate-100'
                       }`}
                     >
                       <div className="flex items-center gap-3">
-                        <Icon className={`w-4 h-4 ${active ? 'text-black' : 'text-amber-400'}`} />
+                        <Icon className={`w-4 h-4 ${active ? 'text-black light:text-white' : 'text-amber-400 light:text-slate-500'}`} />
                         <span>{item.label}</span>
                       </div>
                       {item.badge > 0 && (
                         <span
                           className={`px-1.5 py-0.5 rounded-md text-[10px] font-extrabold tabular-nums ${
-                            active ? 'bg-black text-amber-400' : 'bg-amber-500 text-black'
+                            active
+                              ? 'bg-black text-amber-400 light:bg-white/20 light:text-white'
+                              : 'bg-amber-500 text-black light:bg-[#0F172A] light:text-white'
                           }`}
                         >
                           {item.badge}
@@ -196,19 +200,20 @@ export default function AdminSidebar({
       )}
 
       {/* Sidebar Escritorio */}
-      <aside className="hidden md:flex md:w-64 bg-[#0B0C11] border-r border-white/[0.08] flex-col shrink-0 sticky top-0 h-screen">
-        <div className="p-5 border-b border-white/[0.08]">
-          <div className="flex items-center gap-3">
+      <aside className="hidden md:flex md:w-64 bg-[#0B0C11] border-r border-white/[0.08] light:bg-[#FAFBFD] light:border-slate-200 flex-col shrink-0 sticky top-0 h-screen">
+        <div className="p-5 border-b border-white/[0.08] light:border-slate-200 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-3 min-w-0">
             <BrandMark size={40} />
-            <div>
-              <span className="font-extrabold text-white text-base tracking-tight block leading-tight">
-                Barber<span className="text-amber-500">OS</span>
+            <div className="min-w-0">
+              <span className="font-extrabold text-white light:text-slate-950 text-base tracking-tight block leading-tight">
+                Barber<span className="text-amber-500 light:text-slate-600">OS</span>
               </span>
-              <span className="block text-[10px] uppercase tracking-widest font-bold text-amber-400">
+              <span className="block text-[10px] uppercase tracking-widest font-bold text-amber-400 light:text-slate-500">
                 Súper Administrador
               </span>
             </div>
           </div>
+          <ThemeToggle />
         </div>
 
         <div className="px-4 pt-4 pb-2">
@@ -227,14 +232,14 @@ export default function AdminSidebar({
                 href={item.href}
                 className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition group ${
                   active
-                    ? 'bg-amber-500 text-black shadow-lg shadow-amber-500/20'
-                    : 'text-neutral-300 hover:text-white hover:bg-white/[0.05]'
+                    ? 'bg-amber-500 text-black shadow-lg shadow-amber-500/20 light:bg-[#0F172A] light:text-white light:shadow-sm'
+                    : 'text-neutral-300 hover:text-white hover:bg-white/[0.05] light:text-slate-600 light:hover:text-slate-950 light:hover:bg-slate-100'
                 }`}
               >
                 <div className="flex items-center gap-3">
                   <Icon
                     className={`w-4 h-4 transition ${
-                      active ? 'text-black' : 'text-neutral-400 group-hover:text-amber-400'
+                      active ? 'text-black light:text-white' : 'text-neutral-400 group-hover:text-amber-400 light:text-slate-400 light:group-hover:text-slate-900'
                     }`}
                   />
                   <span>{item.label}</span>
@@ -242,7 +247,9 @@ export default function AdminSidebar({
                 {item.badge > 0 && (
                   <span
                     className={`px-1.5 py-0.5 rounded-md text-[10px] font-extrabold tabular-nums ${
-                      active ? 'bg-black text-amber-400' : 'bg-amber-500 text-black'
+                      active
+                        ? 'bg-black text-amber-400 light:bg-white/20 light:text-white'
+                        : 'bg-amber-500 text-black light:bg-[#0F172A] light:text-white'
                     }`}
                   >
                     {item.badge}

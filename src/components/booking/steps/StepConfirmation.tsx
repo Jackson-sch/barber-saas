@@ -38,11 +38,11 @@ export default function StepConfirmation({
   const waUrl = organization.phone ? formatWhatsAppUrl(organization.phone, waText) : ''
 
   return (
-    <div className="bg-[#12131A] border border-white/10 rounded-3xl p-6 sm:p-8 text-center w-full max-w-2xl mx-auto shadow-2xl shadow-black/80 backdrop-blur-xl relative overflow-hidden">
+    <div className="bg-[#12131A] border border-white/10 platinum-card rounded-3xl p-6 sm:p-8 text-center w-full max-w-2xl mx-auto shadow-2xl shadow-black/80 backdrop-blur-xl relative overflow-hidden">
       {/* Glow accent */}
-      <div className="absolute -top-24 left-1/2 -translate-x-1/2 w-48 h-48 bg-amber-500/10 rounded-full blur-2xl pointer-events-none" />
+      <div className="absolute -top-24 left-1/2 -translate-x-1/2 w-48 h-48 bg-amber-500/10 rounded-full blur-2xl pointer-events-none light:hidden" />
 
-      <div className="w-16 h-16 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-400 flex items-center justify-center mx-auto mb-4 shadow-lg shadow-amber-500/10">
+      <div className="w-16 h-16 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-400 light:platinum-icon-pill flex items-center justify-center mx-auto mb-4 shadow-lg shadow-amber-500/10">
         <CheckCircle2 className="w-8 h-8" />
       </div>
 
@@ -55,7 +55,7 @@ export default function StepConfirmation({
       </p>
 
       {/* Ticket Card */}
-      <div className="my-6 rounded-2xl bg-[#090A0E] border border-white/10 p-5 text-left space-y-3 relative overflow-hidden">
+      <div className="my-6 rounded-2xl bg-[#090A0E] border border-white/10 light:bg-slate-50/90 light:border-slate-300/80 p-5 text-left space-y-3 relative overflow-hidden">
         <div className="flex items-center justify-between border-b border-white/10 pb-3">
           <div className="flex items-center gap-2">
             <Ticket className="w-4 h-4 text-amber-400" />

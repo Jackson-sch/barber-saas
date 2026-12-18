@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
-import { Toaster } from "sonner";
+import { ThemeProvider } from "@/components/theme/ThemeProvider";
 import "./globals.css";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
@@ -18,7 +18,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const viewport: Viewport = {
-  themeColor: "#07080B",
+  themeColor: "#F4F6F9",
   width: "device-width",
   initialScale: 1,
 };
@@ -39,6 +39,7 @@ export const metadata: Metadata = {
   },
 };
 
+const themeInitScript = `(function(){try{var t=localStorage.getItem('barberos-theme');var r=document.documentElement;if(t==='dark'){r.classList.remove('light');r.classList.add('dark');r.style.colorScheme='dark';}else{r.classList.remove('dark');r.classList.add('light');r.style.colorScheme='light';}}catch(e){}})();`;
 
 export default function RootLayout({
   children,
@@ -49,14 +50,16 @@ export default function RootLayout({
     <html
       lang="es"
       suppressHydrationWarning
-      className={`${plusJakartaSans.variable} ${jetbrainsMono.variable} h-full antialiased`}
+      className={`${plusJakartaSans.variable} ${jetbrainsMono.variable} h-full antialiased light`}
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
       <body
         suppressHydrationWarning
-        className="min-h-full flex flex-col bg-[#090A0E] text-neutral-100 font-sans"
+        className="min-h-full flex flex-col bg-[var(--background)] text-[var(--foreground)] font-sans"
       >
-        {children}
-        <Toaster richColors position="top-right" theme="dark" />
+        <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>
   );

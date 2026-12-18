@@ -320,13 +320,13 @@ export default function CommandPalette({
       <button
         type="button"
         onClick={() => setIsOpen(true)}
-        className="inline-flex items-center gap-2 py-1.5 px-3 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-neutral-400 hover:text-white text-xs transition cursor-pointer group shadow-sm"
+        className="inline-flex items-center gap-2 py-1.5 px-3 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-neutral-400 hover:text-white light:bg-slate-50 light:hover:bg-slate-100 light:border-slate-200 light:text-slate-500 light:hover:text-slate-900 text-xs transition cursor-pointer group shadow-sm"
         title="Buscador global y atajos (Ctrl+K)"
       >
-        <Search className="w-3.5 h-3.5 text-amber-400 group-hover:scale-110 transition-transform" />
+        <Search className="w-3.5 h-3.5 text-amber-400 light:text-slate-400 group-hover:scale-110 transition-transform" />
         <span className="hidden sm:inline">Buscar cliente, módulo o acción...</span>
         <span className="sm:hidden">Buscar...</span>
-        <kbd className="hidden md:inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-neutral-900 border border-white/10 text-[10px] font-mono text-neutral-400">
+        <kbd className="hidden md:inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-neutral-900 border border-white/10 text-[10px] font-mono text-neutral-400 light:bg-white light:border-slate-200 light:text-slate-500">
           <Command className="w-2.5 h-2.5" /> K
         </kbd>
       </button>
@@ -398,16 +398,16 @@ export default function CommandPalette({
                               onMouseEnter={() => setSelectedIndex(globalIdx)}
                               className={`p-2.5 rounded-xl transition cursor-pointer flex items-center justify-between gap-3 ${
                                 isSelected
-                                  ? 'bg-amber-500/15 border border-amber-500/30 text-white'
-                                  : 'hover:bg-white/[0.04] text-neutral-300 border border-transparent'
+                                  ? 'bg-amber-500/15 border border-amber-500/30 text-white light:bg-slate-100 light:border-slate-200 light:text-slate-900'
+                                  : 'hover:bg-white/[0.04] text-neutral-300 border border-transparent light:hover:bg-slate-50 light:text-slate-700'
                               }`}
                             >
                               <div className="flex items-center gap-3 min-w-0">
                                 <div
                                   className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 border transition ${
                                     isSelected
-                                      ? 'bg-amber-500 text-black border-amber-400'
-                                      : 'bg-neutral-900 text-amber-400 border-white/10'
+                                      ? 'bg-amber-500 text-black border-amber-400 light:bg-[#0F172A] light:text-white light:border-[#0F172A]'
+                                      : 'bg-neutral-900 text-amber-400 border-white/10 light:bg-slate-100 light:text-slate-700 light:border-slate-200'
                                   }`}
                                 >
                                   <Icon className="w-4 h-4" />

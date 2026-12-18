@@ -34,8 +34,8 @@ export default function StepServiceSelect({
               onClick={() => onSelectService(srv.id)}
               className={`p-3.5 sm:p-4 rounded-xl border transition cursor-pointer space-y-2 ${
                 isSelected
-                  ? 'bg-amber-500/10 border-amber-400/80 shadow-md shadow-amber-500/5'
-                  : 'bg-[#090A0E]/80 border-white/5 hover:border-white/15 text-neutral-300'
+                  ? 'bg-amber-500/10 border-amber-400/80 shadow-md shadow-amber-500/5 light:bg-gradient-to-r light:from-slate-100/95 light:to-white light:border-slate-900 light:ring-1 light:ring-slate-900/10 light:shadow-sm'
+                  : 'bg-[#090A0E]/80 border-white/5 hover:border-white/15 text-neutral-300 light:bg-white/75 light:border-slate-300/75 light:hover:border-slate-400 light:hover:bg-white'
               }`}
             >
               <div className="flex items-start justify-between gap-3">
@@ -67,7 +67,7 @@ export default function StepServiceSelect({
         type="button"
         disabled={!selectedService}
         onClick={onContinue}
-        className="w-full mt-4 py-3.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-semibold text-sm flex items-center justify-center gap-2 transition disabled:opacity-30 disabled:cursor-not-allowed shadow-lg shadow-amber-500/10 cursor-pointer"
+        className="w-full mt-4 py-3.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 platinum-cta text-black font-semibold text-sm flex items-center justify-center gap-2 transition disabled:opacity-30 disabled:cursor-not-allowed shadow-lg shadow-amber-500/10 cursor-pointer"
       >
         <span>Continuar a Especialista</span>
         <ArrowRight className="w-4 h-4" />

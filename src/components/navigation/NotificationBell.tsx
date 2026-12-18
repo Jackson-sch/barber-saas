@@ -247,16 +247,16 @@ export default function NotificationBell({ organizationId, slug }: NotificationB
         onClick={handleOpenToggle}
         aria-label="Notificaciones"
         title="Notificaciones y alertas push"
-        className="relative w-9 h-9 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-neutral-300 hover:text-amber-400 flex items-center justify-center transition cursor-pointer"
+        className="relative w-9 h-9 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-neutral-300 hover:text-amber-400 light:bg-white light:hover:bg-slate-50 light:border-slate-200 light:text-slate-700 light:hover:text-slate-950 flex items-center justify-center transition cursor-pointer"
       >
         <Bell className="w-4 h-4" />
         {unreadCount > 0 ? (
-          <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-amber-500 text-black text-[10px] font-black flex items-center justify-center tabular-nums shadow-md shadow-amber-500/30">
+          <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-amber-500 text-black light:bg-[#0F172A] light:text-white light:shadow-none text-[10px] font-black flex items-center justify-center tabular-nums shadow-md shadow-amber-500/30">
             {unreadCount > 9 ? '9+' : unreadCount}
           </span>
         ) : pushSupported && !pushSubscribed ? (
           <span
-            className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-amber-400 ring-2 ring-[#090A0E]"
+            className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-amber-400 ring-2 ring-[#090A0E] light:bg-[#0F172A] light:ring-white"
             title="Activa las notificaciones push"
           />
         ) : null}
