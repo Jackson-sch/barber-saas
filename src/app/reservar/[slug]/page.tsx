@@ -51,7 +51,7 @@ export async function generateMetadata({ params }: BookingPageProps): Promise<Me
     manifest: `/reservar/${slug}/manifest.webmanifest`,
     appleWebApp: {
       capable: true,
-      statusBarStyle: 'black-translucent',
+      statusBarStyle: 'default',
       title: orgName,
     },
     icons: {

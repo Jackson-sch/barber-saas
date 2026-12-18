@@ -30,7 +30,7 @@ export const metadata: Metadata = {
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
-    statusBarStyle: "black-translucent",
+    statusBarStyle: "default",
     title: "BarberOS",
   },
   icons: {
@@ -39,7 +39,7 @@ export const metadata: Metadata = {
   },
 };
 
-const themeInitScript = `(function(){try{var t=localStorage.getItem('barberos-theme');var r=document.documentElement;if(t==='dark'){r.classList.remove('light');r.classList.add('dark');r.style.colorScheme='dark';}else{r.classList.remove('dark');r.classList.add('light');r.style.colorScheme='light';}}catch(e){}})();`;
+const themeInitScript = `(function(){try{var t=localStorage.getItem('barberos-theme');var r=document.documentElement;var c=t==='dark'?'#07080B':'#F4F6F9';if(t==='dark'){r.classList.remove('light');r.classList.add('dark');r.style.colorScheme='dark';}else{r.classList.remove('dark');r.classList.add('light');r.style.colorScheme='light';}document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.setAttribute('content',c);});}catch(e){}})();`;
 
 export default function RootLayout({
   children,

@@ -7,8 +7,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: 'Sistema Operativo Profesional para Barberías y Salones de Alta Gama. Agenda, POS y Caja.',
     start_url: '/login',
     display: 'standalone',
-    background_color: '#07080B',
-    theme_color: '#07080B',
+    background_color: '#F4F6F9',
+    theme_color: '#FFFFFF',
     orientation: 'any',
     icons: [
       {

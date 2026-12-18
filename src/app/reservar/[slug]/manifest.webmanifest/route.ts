@@ -42,7 +42,7 @@ export async function GET(
   ) as Record<string, any>
   const description =
     settings.tagline || `Reserva tu cita online en ${orgName} en segundos.`
-  const themeColor = org?.primary_color || '#07080B'
+  const themeColor = '#F4F6F9'
 
   const manifest = {
     id: `/reservar/${slug}`,
@@ -52,7 +52,7 @@ export async function GET(
     start_url: `/reservar/${slug}`,
     scope: `/reservar/${slug}`,
     display: 'standalone',
-    background_color: '#07080B',
+    background_color: '#F4F6F9',
     theme_color: themeColor,
     orientation: 'portrait-primary',
     icons: buildTenantPwaIcons(org?.logo_url),

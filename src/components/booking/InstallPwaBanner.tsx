@@ -86,12 +86,7 @@ export default function InstallPwaBanner({
         type="button"
         onClick={handleInstallClick}
         title={`Instalar app de ${orgName}`}
-        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-bold transition shadow-sm cursor-pointer shrink-0"
-        style={{
-          backgroundColor: `${primaryColor}18`,
-          borderColor: `${primaryColor}45`,
-          color: primaryColor,
-        }}
+        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-bold transition shadow-sm cursor-pointer shrink-0 bg-amber-500/15 hover:bg-amber-500/25 border-amber-500/35 text-amber-400 light:bg-slate-900 light:hover:bg-slate-800 light:border-slate-900 light:text-white"
       >
         <Download className="w-3.5 h-3.5" />
         <span>Instalar App</span>

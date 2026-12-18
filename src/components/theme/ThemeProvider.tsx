@@ -27,10 +27,15 @@ function applyThemeToDocument(nextTheme: ThemeMode) {
   root.classList.add(nextTheme)
   root.style.colorScheme = nextTheme
 
-  const themeColor = nextTheme === 'dark' ? '#07080B' : '#FFFFFF'
-  const meta = document.querySelector('meta[name="theme-color"]')
-  if (meta) {
-    meta.setAttribute('content', themeColor)
+  const themeColor = nextTheme === 'dark' ? '#07080B' : '#F4F6F9'
+  const metas = document.querySelectorAll('meta[name="theme-color"]')
+  if (metas.length > 0) {
+    metas.forEach((meta) => meta.setAttribute('content', themeColor))
+  } else if (document.head) {
+    const meta = document.createElement('meta')
+    meta.name = 'theme-color'
+    meta.content = themeColor
+    document.head.appendChild(meta)
   }
 }
 
