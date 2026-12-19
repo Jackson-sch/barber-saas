@@ -57,7 +57,7 @@ export default async function TenantLayout({ children, params }: TenantLayoutPro
       {/* Main Content Area */}
       <main className="flex-1 overflow-y-auto relative flex flex-col">
         {/* Subtle background glow for workspace */}
-        <div className="fixed top-0 right-0 w-96 h-96 bg-amber-500/[0.03] rounded-full blur-3xl pointer-events-none light:hidden" />
+        <div className="fixed top-0 right-0 w-96 h-96 bg-amber-500/[0.03] rounded-full blur-3xl pointer-events-none z-0 light:hidden" />
 
         {/* Global Workspace Top Bar with Spotlight Command Menu */}
         <header className="sticky top-0 z-30 bg-[#090A0E]/85 backdrop-blur-xl border-b border-white/[0.06] light:bg-white/95 light:border-slate-200 px-4 sm:px-6 md:px-8 py-3 flex items-center justify-between gap-4">
@@ -98,7 +98,7 @@ export default async function TenantLayout({ children, params }: TenantLayoutPro
           </div>
         </header>
 
-        <div className="p-4 sm:p-6 md:p-8 max-w-7xl mx-auto relative z-10 flex-1 w-full">
+        <div className="p-4 sm:p-6 md:p-8 max-w-7xl mx-auto relative flex-1 w-full">
           {isBillingAdmin && (subInfo.isExpired || !org.is_active) && (
             <div className="mb-5 p-4 rounded-2xl bg-red-500/10 border border-red-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-start sm:items-center gap-3">

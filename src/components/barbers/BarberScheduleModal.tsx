@@ -140,9 +140,10 @@ export default function BarberScheduleModal({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-3xl bg-[#0D0E15] border border-white/[0.1] rounded-3xl p-5 sm:p-6 shadow-2xl relative max-h-[94vh] overflow-y-auto"
+        className="w-full max-w-3xl bg-[#0D0E15] border border-white/[0.1] rounded-3xl shadow-2xl relative max-h-[94vh] flex flex-col overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
+        <div className="flex-1 min-h-0 overflow-y-auto p-5 sm:p-6">
         {/* Cabecera */}
         <div className="flex items-center justify-between pb-3.5 border-b border-white/[0.08]">
           <div className="flex items-center gap-3 min-w-0">
@@ -176,14 +177,14 @@ export default function BarberScheduleModal({
 
         {/* Barra de acción rápida */}
         <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
-          <span className="px-2.5 py-1 rounded-full bg-amber-500/10 border border-amber-500/25 text-amber-300 text-[11px] font-mono font-medium">
+          <span className="px-2.5 py-1 rounded-full bg-amber-500/10 border border-amber-500/25 text-amber-300 light:bg-slate-100 light:border-slate-200 light:text-slate-800 text-[11px] font-mono font-medium">
             {workingDaysCount} de 7 días laborables
           </span>
 
           <button
             type="button"
             onClick={handleApplyMondayToActive}
-            className="px-3 py-1.5 rounded-xl bg-white/[0.04] hover:bg-amber-500/15 border border-white/[0.08] hover:border-amber-500/35 text-neutral-300 hover:text-amber-300 text-[11px] font-semibold inline-flex items-center gap-1.5 transition cursor-pointer"
+            className="px-3 py-1.5 rounded-xl bg-white/[0.04] hover:bg-amber-500/15 border border-white/[0.08] hover:border-amber-500/35 text-neutral-300 hover:text-amber-300 light:bg-white light:border-slate-200 light:text-slate-700 light:hover:bg-slate-100 light:hover:border-slate-300 light:hover:text-slate-950 text-[11px] font-semibold inline-flex items-center gap-1.5 transition cursor-pointer"
           >
             <Copy className="w-3.5 h-3.5 text-amber-400" />
             <span>Aplicar Lunes a activos</span>
@@ -191,8 +192,8 @@ export default function BarberScheduleModal({
         </div>
 
         {/* Tabla compacta de 7 días sin scroll en escritorio */}
-        <div className="mt-3 rounded-2xl bg-[#090A0E] border border-white/[0.08] divide-y divide-white/[0.06] overflow-hidden">
-          <div className="hidden sm:grid sm:grid-cols-12 items-center gap-3 px-4 py-2 bg-white/[0.02] text-[10px] font-mono uppercase tracking-wider text-neutral-400">
+        <div className="mt-3 rounded-2xl bg-[#090A0E] border border-white/[0.08] divide-y divide-white/[0.06] light:bg-white light:border-slate-200 light:divide-slate-100 overflow-hidden">
+          <div className="hidden sm:grid sm:grid-cols-12 items-center gap-3 px-4 py-2 bg-white/[0.02] text-[10px] font-mono uppercase tracking-wider text-neutral-400 light:bg-slate-50 light:text-slate-600">
             <div className="sm:col-span-3">Día</div>
             <div className="sm:col-span-4 flex items-center gap-1.5">
               <Clock className="w-3 h-3 text-amber-400" />
@@ -211,7 +212,9 @@ export default function BarberScheduleModal({
               <div
                 key={item.day_of_week}
                 className={`px-3.5 sm:px-4 py-2 sm:py-2.5 grid grid-cols-1 sm:grid-cols-12 items-center gap-2 sm:gap-3 transition ${
-                  item.is_working ? 'bg-transparent' : 'bg-black/25 opacity-60'
+                  item.is_working
+                    ? 'bg-transparent light:bg-white light:hover:bg-slate-50/70'
+                    : 'bg-black/25 opacity-60 light:bg-slate-100 light:opacity-100'
                 }`}
               >
                 {/* Switch + Nombre del día */}
@@ -226,7 +229,7 @@ export default function BarberScheduleModal({
                       className={`relative w-8 h-4.5 rounded-full transition-colors cursor-pointer shrink-0 ${
                         item.is_working
                           ? 'bg-amber-500'
-                          : 'bg-neutral-800 border border-white/10'
+                          : 'bg-neutral-800 border border-white/10 light:bg-slate-300 light:border-slate-400/70'
                       }`}
                     >
                       <span
@@ -238,7 +241,7 @@ export default function BarberScheduleModal({
                     <span
                       onClick={() => handleScheduleChange(idx, 'is_working', !item.is_working)}
                       className={`text-xs font-semibold cursor-pointer select-none ${
-                        item.is_working ? 'text-white' : 'text-neutral-400'
+                        item.is_working ? 'text-white light:text-slate-900' : 'text-neutral-400 light:text-slate-500'
                       }`}
                     >
                       {dayName}
@@ -246,7 +249,7 @@ export default function BarberScheduleModal({
                   </div>
 
                   {!item.is_working && (
-                    <span className="text-[11px] text-neutral-500 italic sm:hidden">
+                    <span className="text-[11px] text-neutral-500 light:text-slate-600 italic sm:hidden">
                       Descanso
                     </span>
                   )}
@@ -265,15 +268,15 @@ export default function BarberScheduleModal({
                           type="time"
                           value={item.start_time}
                           onChange={(e) => handleScheduleChange(idx, 'start_time', e.target.value)}
-                          className="px-2 py-1 rounded-lg bg-[#0D0E15] border border-white/[0.09] text-white text-xs font-mono [color-scheme:dark] focus:outline-none focus:border-amber-500"
+                          className="px-2 py-1 rounded-lg bg-[#0D0E15] border border-white/[0.09] text-white text-xs font-mono [color-scheme:dark] focus:outline-none focus:border-amber-500 light:bg-white light:border-slate-300 light:text-slate-900 light:hover:border-slate-400 light:focus:border-slate-900 light:[color-scheme:light]"
                         />
-                        <span className="text-neutral-500 text-xs">–</span>
+                        <span className="text-neutral-500 light:text-slate-400 text-xs">–</span>
                         <input
                           aria-label={`${dayName} hora de fin`}
                           type="time"
                           value={item.end_time}
                           onChange={(e) => handleScheduleChange(idx, 'end_time', e.target.value)}
-                          className="px-2 py-1 rounded-lg bg-[#0D0E15] border border-white/[0.09] text-white text-xs font-mono [color-scheme:dark] focus:outline-none focus:border-amber-500"
+                          className="px-2 py-1 rounded-lg bg-[#0D0E15] border border-white/[0.09] text-white text-xs font-mono [color-scheme:dark] focus:outline-none focus:border-amber-500 light:bg-white light:border-slate-300 light:text-slate-900 light:hover:border-slate-400 light:focus:border-slate-900 light:[color-scheme:light]"
                         />
                       </div>
                     </div>
@@ -289,21 +292,21 @@ export default function BarberScheduleModal({
                           type="time"
                           value={item.lunch_start || '13:00'}
                           onChange={(e) => handleScheduleChange(idx, 'lunch_start', e.target.value)}
-                          className="px-2 py-1 rounded-lg bg-[#0D0E15] border border-white/[0.07] text-neutral-300 text-xs font-mono [color-scheme:dark] focus:outline-none focus:border-amber-500"
+                          className="px-2 py-1 rounded-lg bg-[#0D0E15] border border-white/[0.07] text-neutral-300 text-xs font-mono [color-scheme:dark] focus:outline-none focus:border-amber-500 light:bg-slate-50 light:border-slate-300 light:text-slate-700 light:hover:border-slate-400 light:focus:border-slate-900 light:[color-scheme:light]"
                         />
-                        <span className="text-neutral-500 text-xs">–</span>
+                        <span className="text-neutral-500 light:text-slate-400 text-xs">–</span>
                         <input
                           aria-label={`${dayName} fin de refrigerio`}
                           type="time"
                           value={item.lunch_end || '14:00'}
                           onChange={(e) => handleScheduleChange(idx, 'lunch_end', e.target.value)}
-                          className="px-2 py-1 rounded-lg bg-[#0D0E15] border border-white/[0.07] text-neutral-300 text-xs font-mono [color-scheme:dark] focus:outline-none focus:border-amber-500"
+                          className="px-2 py-1 rounded-lg bg-[#0D0E15] border border-white/[0.07] text-neutral-300 text-xs font-mono [color-scheme:dark] focus:outline-none focus:border-amber-500 light:bg-slate-50 light:border-slate-300 light:text-slate-700 light:hover:border-slate-400 light:focus:border-slate-900 light:[color-scheme:light]"
                         />
                       </div>
                     </div>
                   </>
                 ) : (
-                  <div className="hidden sm:block sm:col-span-9 text-xs text-neutral-500 italic text-right pr-1">
+                  <div className="hidden sm:block sm:col-span-9 text-xs text-neutral-500 light:text-slate-600 italic text-right pr-1">
                     Descanso / Día no laborable
                   </div>
                 )}
@@ -321,7 +324,7 @@ export default function BarberScheduleModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.08] text-neutral-300 text-xs font-semibold transition cursor-pointer"
+              className="px-4 py-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.08] text-neutral-300 light:bg-white light:hover:bg-slate-100 light:border-slate-200 light:text-slate-700 text-xs font-semibold transition cursor-pointer"
             >
               Cancelar
             </button>
@@ -339,6 +342,7 @@ export default function BarberScheduleModal({
               <span>{saved ? 'Guardado' : 'Guardar Horario'}</span>
             </button>
           </div>
+        </div>
         </div>
       </div>
     </div>

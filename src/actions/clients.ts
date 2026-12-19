@@ -282,21 +282,29 @@ export async function getClientHistoryAction(
   const { supabase } = access
 
 
-  const { data: apps, error } = await supabase
-    .from('appointments')
-    .select(`
-      id,
-      start_time,
-      status,
-      total_price,
-      notes,
-      service:services(name),
-      barber:organization_members(full_name, nickname)
-    `)
-    .eq('client_id', clientId)
-    .eq('organization_id', organizationId)
-    .order('start_time', { ascending: false })
-    .limit(50)
+  const [{ data: apps, error }, { data: clientRow }] = await Promise.all([
+    supabase
+      .from('appointments')
+      .select(`
+        id,
+        start_time,
+        status,
+        total_price,
+        notes,
+        service:services(name),
+        barber:organization_members(full_name, nickname)
+      `)
+      .eq('client_id', clientId)
+      .eq('organization_id', organizationId)
+      .order('start_time', { ascending: false })
+      .limit(50),
+    supabase
+      .from('clients')
+      .select('total_visits, total_spent, last_visit_at')
+      .eq('id', clientId)
+      .eq('organization_id', organizationId)
+      .maybeSingle(),
+  ])
 
   if (error) {
     console.error('Error fetching client appointments history:', error)
@@ -315,11 +323,23 @@ export async function getClientHistoryAction(
   }))
 
   const completed = appointments.filter((a) => a.status === 'COMPLETED')
-  const totalSpent = appointments.reduce((acc, a) => acc + (a.status !== 'CANCELLED' ? a.totalPrice : 0), 0)
+  const totalSpent = Number(clientRow?.total_spent || 0)
 
-  // Calcular barbero favorito
+  const latestCompletedTime = completed[0]?.startTime || null
+  const clientLastVisit = clientRow?.last_visit_at || null
+  let lastVisit: string | null = null
+  if (latestCompletedTime && clientLastVisit) {
+    lastVisit =
+      new Date(clientLastVisit).getTime() >= new Date(latestCompletedTime).getTime()
+        ? clientLastVisit
+        : latestCompletedTime
+  } else {
+    lastVisit = clientLastVisit || latestCompletedTime
+  }
+
+  // Calcular barbero favorito solo sobre citas completadas
   const barberCounts: Record<string, number> = {}
-  appointments.forEach((a) => {
+  completed.forEach((a) => {
     barberCounts[a.barberName] = (barberCounts[a.barberName] || 0) + 1
   })
   let favoriteBarber: string | null = null
@@ -338,7 +358,7 @@ export async function getClientHistoryAction(
         totalAppointments: appointments.length,
         completedAppointments: completed.length,
         totalSpent,
-        lastVisit: appointments[0]?.startTime || null,
+        lastVisit,
         favoriteBarber,
       },
     },
@@ -358,21 +378,24 @@ export async function searchGlobalClientsAction(
     loyalty_points: number
   }>
 }> {
-  if (!query || query.trim().length < 2) return { clients: [] }
-
   const access = await verifyOrgAccess(organizationId)
   if (!access.authorized) return { error: access.error || 'No autorizado' }
   const { supabase } = access
 
-  const cleanQ = query.trim()
+  const cleanQ = (query || '').trim().replace(/[,()]/g, '')
 
-  const { data, error } = await supabase
+  let req = supabase
     .from('clients')
     .select('id, full_name, phone, total_visits, loyalty_points')
     .eq('organization_id', organizationId)
-    .or(`full_name.ilike.%${cleanQ}%,phone.ilike.%${cleanQ}%`)
+
+  if (cleanQ.length >= 1) {
+    req = req.or(`full_name.ilike.%${cleanQ}%,phone.ilike.%${cleanQ}%`)
+  }
+
+  const { data, error } = await req
     .order('total_visits', { ascending: false })
-    .limit(10)
+    .limit(cleanQ.length >= 1 ? 15 : 12)
 
   if (error) {
     console.error('Error searching clients:', error)

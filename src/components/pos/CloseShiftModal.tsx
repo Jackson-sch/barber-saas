@@ -65,7 +65,7 @@ export default function CloseShiftModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="w-full max-w-md bg-neutral-900 border border-neutral-800 rounded-2xl p-6 shadow-2xl relative">
+      <div className="w-full max-w-md bg-neutral-900 border border-neutral-800 light:bg-white light:border-slate-200 rounded-2xl p-6 shadow-2xl relative">
         <div className="flex items-center justify-between pb-4 border-b border-neutral-800">
           <div className="flex items-center gap-2.5">
             <div className="w-9 h-9 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400">
@@ -92,7 +92,7 @@ export default function CloseShiftModal({
 
         <form onSubmit={handleSubmit} className="mt-5 space-y-4">
           {/* Balance Breakdown */}
-          <div className="p-3.5 rounded-xl bg-neutral-950/80 border border-neutral-800 space-y-2 text-xs">
+          <div className="p-3.5 rounded-xl bg-neutral-950/80 border border-neutral-800 light:bg-slate-50 light:border-slate-200 space-y-2 text-xs">
             <div className="flex justify-between text-neutral-400">
               <span>Fondo Inicial de Apertura:</span>
               <strong className="text-white">{formatPrice(Number(shift.initial_cash))}</strong>
@@ -113,7 +113,7 @@ export default function CloseShiftModal({
                 <strong className="text-rose-400">-{formatPrice(expensesTotal)}</strong>
               </div>
             )}
-            <div className="pt-2 border-t border-neutral-800 flex justify-between font-bold text-sm text-white">
+            <div className="pt-2 border-t border-neutral-800 light:border-slate-200 flex justify-between font-bold text-sm text-white">
               <span>Efectivo Esperado en Gaveta:</span>
               <span className="text-amber-400">{formatPrice(expectedTotal)}</span>
             </div>

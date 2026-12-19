@@ -383,7 +383,7 @@ export default function SalonSettingsClient({ organization, isOwner, slug }: Sal
                 <span className="block leading-tight truncate">{tab.label}</span>
                 <span
                   className={`text-[10px] hidden sm:block font-normal mt-0.5 truncate ${
-                    isActive ? 'text-black/80' : 'text-neutral-500'
+                    isActive ? 'text-black/80 light:text-slate-300' : 'text-neutral-500 light:text-slate-500'
                   }`}
                 >
                   {tab.desc}
@@ -393,7 +393,7 @@ export default function SalonSettingsClient({ organization, isOwner, slug }: Sal
                 <span
                   className={`text-[9px] px-1.5 py-0.5 rounded font-mono font-bold shrink-0 hidden md:inline-block ${
                     isActive
-                      ? 'bg-black/20 text-black'
+                      ? 'bg-black/20 text-black light:bg-white/15 light:text-white'
                       : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
                   }`}
                 >

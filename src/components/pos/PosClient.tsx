@@ -77,7 +77,8 @@ export default function PosClient({
     clientType,
     setClientType,
     selectedClientId,
-    setSelectedClientId,
+    selectedClient,
+    handleSelectClient,
     clientName,
     setClientName,
     clientPhone,
@@ -146,23 +147,23 @@ export default function PosClient({
         {currentShift ? (
           <Link
             href={`/app/${slug}/caja`}
-            className="inline-flex items-center justify-between sm:justify-start gap-3 px-4 py-2.5 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/15 border border-emerald-500/25 text-xs transition group self-start md:self-auto"
+            className="inline-flex items-center justify-between sm:justify-start gap-3 px-4 py-2.5 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/15 border border-emerald-500/25 light:bg-emerald-50 light:hover:bg-emerald-100 light:border-emerald-200 light:hover:border-emerald-300 light:shadow-xs text-xs transition group self-start md:self-auto"
           >
             <div className="flex items-center gap-2.5">
               <span className="relative flex h-2.5 w-2.5">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-400" />
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 light:bg-emerald-400 opacity-75" />
+                <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-400 light:bg-emerald-500" />
               </span>
               <div>
-                <span className="font-bold text-emerald-300 block leading-tight">Caja Abierta</span>
-                <span className="text-[11px] text-emerald-400/80 font-mono tabular-nums">
+                <span className="font-bold text-emerald-300 light:text-emerald-950 block leading-tight">Caja Abierta</span>
+                <span className="text-[11px] text-emerald-400/80 light:text-emerald-700 font-mono tabular-nums">
                   Fondo inicial: {formatPrice(Number(currentShift.initial_cash))}
                 </span>
               </div>
             </div>
-            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-300/90 group-hover:text-emerald-200 pl-2 border-l border-emerald-500/20">
+            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-300/90 group-hover:text-emerald-200 light:text-emerald-800 light:group-hover:text-emerald-950 pl-2 border-l border-emerald-500/20 light:border-emerald-200 light:group-hover:border-emerald-300 transition-colors">
               <span>Ver Caja</span>
-              <ArrowUpRight className="w-3.5 h-3.5" />
+              <ArrowUpRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </span>
           </Link>
         ) : (
@@ -220,7 +221,8 @@ export default function PosClient({
           clientType={clientType}
           setClientType={setClientType}
           selectedClientId={selectedClientId}
-          setSelectedClientId={setSelectedClientId}
+          selectedClient={selectedClient}
+          onSelectClient={handleSelectClient}
           clientName={clientName}
           setClientName={setClientName}
           clientPhone={clientPhone}

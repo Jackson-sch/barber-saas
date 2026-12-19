@@ -21,6 +21,13 @@ import {
 } from 'lucide-react'
 import { formatPrice, formatDateOnly } from '@/lib/utils'
 import { submitSubscriptionPaymentAction } from '@/actions/subscription'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 import type {
   Organization,
   OrganizationSubscription,
@@ -544,16 +551,16 @@ export default function SubscriptionClient({
                   >
                     Plan Elegido
                   </label>
-                  <select
-                    id="sub_plan_select"
-                    value={selectedPlan}
-                    onChange={(e) => setSelectedPlan(e.target.value)}
-                    className="w-full px-3 py-2.5 rounded-xl bg-neutral-950 border border-white/[0.08] text-white text-xs focus:outline-none focus:border-amber-500"
-                  >
-                    <option value="STARTER">Starter ({formatPrice(PLANS[0].price)})</option>
-                    <option value="PRO">Pro ({formatPrice(PLANS[1].price)})</option>
-                    <option value="ENTERPRISE">Enterprise ({formatPrice(PLANS[2].price)})</option>
-                  </select>
+                  <Select value={selectedPlan} onValueChange={setSelectedPlan}>
+                    <SelectTrigger id="sub_plan_select" className="px-3 py-2.5 bg-neutral-950 text-xs">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="STARTER">Starter ({formatPrice(PLANS[0].price)})</SelectItem>
+                      <SelectItem value="PRO">Pro ({formatPrice(PLANS[1].price)})</SelectItem>
+                      <SelectItem value="ENTERPRISE">Enterprise ({formatPrice(PLANS[2].price)})</SelectItem>
+                    </SelectContent>
+                  </Select>
                 </div>
 
                 <div>
@@ -588,16 +595,19 @@ export default function SubscriptionClient({
                   >
                     Medio de Pago
                   </label>
-                  <select
-                    id="sub_payment_method"
+                  <Select
                     value={paymentMethod}
-                    onChange={(e) => setPaymentMethod(e.target.value as 'YAPE' | 'PLIN' | 'TRANSFER')}
-                    className="w-full px-3 py-2.5 rounded-xl bg-neutral-950 border border-white/[0.08] text-white text-xs focus:outline-none focus:border-amber-500"
+                    onValueChange={(val) => setPaymentMethod(val as 'YAPE' | 'PLIN' | 'TRANSFER')}
                   >
-                    <option value="YAPE">Yape</option>
-                    <option value="PLIN">Plin</option>
-                    <option value="TRANSFER">Transferencia</option>
-                  </select>
+                    <SelectTrigger id="sub_payment_method" className="px-3 py-2.5 bg-neutral-950 text-xs">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="YAPE">Yape</SelectItem>
+                      <SelectItem value="PLIN">Plin</SelectItem>
+                      <SelectItem value="TRANSFER">Transferencia</SelectItem>
+                    </SelectContent>
+                  </Select>
                 </div>
               </div>
 

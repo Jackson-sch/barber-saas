@@ -37,13 +37,15 @@ export default async function PosPage({ params, searchParams }: PosPageProps) {
     .eq('is_active', true)
     .order('full_name', { ascending: true })
 
-  // 4. Obtener Clientes registrados
-  const { data: clients } = await supabase
+  // 4. Obtener Clientes sugeridos iniciales (máx. 15; el combobox busca bajo demanda)
+  const { data: initialClients } = await supabase
     .from('clients')
     .select('*')
     .eq('organization_id', org.id)
-    .order('full_name', { ascending: true })
-    .limit(100)
+    .order('total_visits', { ascending: false })
+    .limit(15)
+
+  const clientsList = (initialClients || []) as unknown as Client[]
 
   // 5. Obtener Productos para reventa activos
   const { data: products } = await supabase
@@ -90,6 +92,18 @@ export default async function PosPage({ params, searchParams }: PosPageProps) {
         client_name: client?.full_name,
         client_phone: client?.phone,
       }
+      if (appointment.client_id && !clientsList.some((c) => c.id === appointment.client_id)) {
+        const { data: preloadedClient } = await supabase
+          .from('clients')
+          .select('*')
+          .eq('id', appointment.client_id)
+          .eq('organization_id', org.id)
+          .maybeSingle()
+
+        if (preloadedClient) {
+          clientsList.unshift(preloadedClient as unknown as Client)
+        }
+      }
     }
   }
 
@@ -98,7 +112,7 @@ export default async function PosPage({ params, searchParams }: PosPageProps) {
       services={(services || []) as unknown as Service[]}
       categories={(categories || []) as unknown as ServiceCategory[]}
       barbers={(barbers || []) as unknown as OrganizationMember[]}
-      clients={(clients || []) as unknown as Client[]}
+      clients={clientsList}
       products={(products || []) as unknown as Product[]}
       currentShift={currentShift as unknown as CashShift | null}
       organizationId={org.id}

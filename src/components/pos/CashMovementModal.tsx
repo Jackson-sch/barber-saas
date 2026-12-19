@@ -9,6 +9,13 @@ import {
   DollarSign,
 } from 'lucide-react'
 import { recordCashMovementAction } from '@/actions/cash-movements'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 import type { OrganizationMember } from '@/types/database.types'
 
 interface CashMovementModalProps {
@@ -114,9 +121,10 @@ export default function CashMovementModal({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-xl bg-[#0D0E15] border border-white/[0.1] rounded-3xl p-6 sm:p-7 shadow-2xl space-y-5 max-h-[92vh] overflow-y-auto"
+        className="w-full max-w-xl bg-[#0D0E15] border border-white/[0.1] rounded-3xl shadow-2xl max-h-[92vh] flex flex-col overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
+        <div className="flex-1 min-h-0 overflow-y-auto p-6 sm:p-7 space-y-5">
         {/* Header */}
         <div className="flex items-center justify-between pb-4 border-b border-white/[0.08]">
           <div className="flex items-center gap-3">
@@ -242,18 +250,18 @@ export default function CashMovementModal({
             >
               Categoría *
             </label>
-            <select
-              id="cash_movement_category"
-              value={category}
-              onChange={(e) => setCategory(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[#090A0E] border border-white/[0.08] text-white text-xs focus:outline-none focus:border-amber-400 transition"
-            >
-              {currentCategories.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.label}
-                </option>
-              ))}
-            </select>
+            <Select value={category} onValueChange={setCategory}>
+              <SelectTrigger id="cash_movement_category" className="px-3.5 py-2.5 text-xs">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {currentCategories.map((c) => (
+                  <SelectItem key={c.id} value={c.id}>
+                    {c.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
 
           {/* Barber Selection if ADELANTO_BARBERO */}
@@ -265,20 +273,21 @@ export default function CashMovementModal({
               >
                 Especialista que recibe el adelanto *
               </label>
-              <select
-                id="cash_movement_barber"
-                required
-                value={selectedBarberId}
-                onChange={(e) => setSelectedBarberId(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#090A0E] border border-white/[0.08] text-white text-xs focus:outline-none focus:border-amber-400 transition"
+              <Select
+                value={selectedBarberId || undefined}
+                onValueChange={setSelectedBarberId}
               >
-                <option value="">Selecciona al barbero...</option>
-                {barbers.map((b) => (
-                  <option key={b.id} value={b.id}>
-                    {b.nickname || b.full_name}
-                  </option>
-                ))}
-              </select>
+                <SelectTrigger id="cash_movement_barber" className="px-3.5 py-2.5 text-xs">
+                  <SelectValue placeholder="Selecciona al barbero..." />
+                </SelectTrigger>
+                <SelectContent>
+                  {barbers.map((b) => (
+                    <SelectItem key={b.id} value={b.id}>
+                      {b.nickname || b.full_name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
           )}
 
@@ -328,6 +337,7 @@ export default function CashMovementModal({
             </button>
           </div>
         </form>
+        </div>
       </div>
     </div>
   )

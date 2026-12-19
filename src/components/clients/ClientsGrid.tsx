@@ -18,6 +18,13 @@ import {
   ChevronsRight,
 } from 'lucide-react'
 import { formatPrice } from '@/lib/utils'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 import type { ClientWithPreferences } from './ClientsClient'
 import type { LoyaltyProgramSettings } from '@/types/database.types'
 
@@ -299,24 +306,30 @@ export default function ClientsGrid({
             <strong className="text-white">{totalClients}</strong> clientes
           </span>
 
-          <label className="inline-flex items-center gap-1.5 text-neutral-400">
+          <div className="inline-flex items-center gap-1.5 text-neutral-400">
             <span>Tarjetas:</span>
-            <select
-              aria-label="Cantidad de tarjetas por página"
-              value={pageSize}
-              onChange={(e) => {
-                setPageSize(Number(e.target.value))
+            <Select
+              value={String(pageSize)}
+              onValueChange={(val) => {
+                setPageSize(Number(val))
                 setPageIndex(0)
               }}
-              className="px-2 py-1 rounded-lg bg-[#090A0E] border border-white/[0.1] text-white text-xs font-mono focus:outline-none focus:border-amber-500 cursor-pointer"
             >
-              {[6, 9, 12, 24].map((size) => (
-                <option key={size} value={size}>
-                  {size}
-                </option>
-              ))}
-            </select>
-          </label>
+              <SelectTrigger
+                aria-label="Cantidad de tarjetas por página"
+                className="w-auto min-w-[60px] px-2 py-1 rounded-lg text-xs font-mono"
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent align="start">
+                {[6, 9, 12, 24].map((size) => (
+                  <SelectItem key={size} value={String(size)}>
+                    {size}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
         </div>
 
         <div className="flex items-center justify-between sm:justify-end gap-1.5">

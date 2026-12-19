@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useCallback, useRef } from 'react'
+import { createPortal } from 'react-dom'
 import { useRouter } from 'next/navigation'
 import {
   Search,
@@ -332,11 +333,13 @@ export default function CommandPalette({
       </button>
 
       {/* Modal Overlay */}
-      {isOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-start justify-center pt-16 sm:pt-24 px-4 bg-black/80 backdrop-blur-md animate-fade-in"
-          onClick={handleClose}
-        >
+      {isOpen &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-50 flex items-start justify-center pt-16 sm:pt-24 px-4 bg-black/80 backdrop-blur-md animate-fade-in"
+            onClick={handleClose}
+          >
           <div
             className="bg-[#101118] border border-white/15 rounded-2xl w-full max-w-xl shadow-2xl shadow-black/90 overflow-hidden flex flex-col max-h-[80vh] relative"
             onClick={(e) => e.stopPropagation()}
@@ -459,8 +462,9 @@ export default function CommandPalette({
               </span>
             </div>
           </div>
-        </div>
-      )}
+        </div>,
+          document.body
+        )}
     </>
   )
 }

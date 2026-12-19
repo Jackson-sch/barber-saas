@@ -214,7 +214,7 @@ export default async function PublicBookingPage({ params }: BookingPageProps) {
       </header>
 
       {/* Main Content — Focused on Booking */}
-      <main className="relative z-10 max-w-6xl mx-auto w-full px-4 sm:px-6 pt-6 pb-12 space-y-6 flex-1">
+      <main className="relative max-w-6xl mx-auto w-full px-4 sm:px-6 pt-6 pb-12 space-y-6 flex-1">
         {/* Compact Salon Identity Strip */}
         <section
           className={`relative rounded-3xl overflow-hidden border border-white/8 bg-[#0D0E15] px-5 py-5 sm:px-7 sm:py-6 ${
@@ -481,7 +481,7 @@ export default async function PublicBookingPage({ params }: BookingPageProps) {
       </main>
 
       {/* Minimal Footer */}
-      <footer className="relative z-10 text-center text-[11px] text-neutral-500 py-5 border-t border-white/6 light:border-slate-300/70 max-w-6xl mx-auto w-full px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+      <footer className="relative text-center text-[11px] text-neutral-500 py-5 border-t border-white/6 light:border-slate-300/70 max-w-6xl mx-auto w-full px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
         <span>
           © {new Date().getFullYear()} {org.name}
         </span>

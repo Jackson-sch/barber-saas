@@ -85,7 +85,8 @@ export default function EditBarberiaModal({ isOpen, onClose, org }: EditBarberia
       }}
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200"
     >
-      <div className="w-full max-w-xl bg-[#0D0E15] border border-white/[0.1] rounded-3xl p-6 sm:p-7 shadow-2xl relative text-white max-h-[90vh] overflow-y-auto">
+      <div className="w-full max-w-xl bg-[#0D0E15] border border-white/[0.1] rounded-3xl shadow-2xl relative text-white max-h-[90vh] flex flex-col overflow-hidden">
+        <div className="flex-1 min-h-0 overflow-y-auto p-6 sm:p-7">
         {/* Header */}
         <div className="flex items-center justify-between pb-4 border-b border-white/[0.08]">
           <div className="flex items-center gap-3">
@@ -257,6 +258,7 @@ export default function EditBarberiaModal({ isOpen, onClose, org }: EditBarberia
             </button>
           </div>
         </form>
+        </div>
       </div>
     </div>
   )

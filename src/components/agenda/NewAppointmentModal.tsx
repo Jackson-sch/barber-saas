@@ -18,6 +18,13 @@ import {
 import { createAppointmentAction } from '@/actions/agenda'
 import { searchGlobalClientsAction } from '@/actions/clients'
 import { formatPrice, formatMinutes } from '@/lib/utils'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 import type { OrganizationMember, Service } from '@/types/database.types'
 
 interface NewAppointmentModalProps {
@@ -163,9 +170,10 @@ export default function NewAppointmentModal({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-2xl bg-[#0D0E15] border border-white/[0.1] rounded-3xl p-6 sm:p-7 shadow-2xl relative max-h-[92vh] overflow-y-auto"
+        className="w-full max-w-2xl bg-[#0D0E15] border border-white/[0.1] rounded-3xl shadow-2xl relative max-h-[92vh] flex flex-col overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
+        <div className="flex-1 min-h-0 overflow-y-auto p-6 sm:p-7">
         {/* Cabecera */}
         <div className="flex items-center justify-between pb-4 border-b border-white/[0.08]">
           <div className="flex items-center gap-3">
@@ -302,19 +310,18 @@ export default function NewAppointmentModal({
               >
                 Barbero / Especialista *
               </label>
-              <select
-                id="new_app_barber"
-                value={barberId}
-                onChange={(e) => setBarberId(e.target.value)}
-                required
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#090A0E] border border-white/[0.08] text-white text-xs focus:outline-none focus:border-amber-500 transition"
-              >
-                {barbers.map((b) => (
-                  <option key={b.id} value={b.id}>
-                    {b.nickname ? `${b.nickname} — ${b.full_name}` : b.full_name}
-                  </option>
-                ))}
-              </select>
+              <Select value={barberId || undefined} onValueChange={setBarberId}>
+                <SelectTrigger id="new_app_barber" className="px-3.5 py-2.5 text-xs">
+                  <SelectValue placeholder="Seleccionar especialista..." />
+                </SelectTrigger>
+                <SelectContent>
+                  {barbers.map((b) => (
+                    <SelectItem key={b.id} value={b.id}>
+                      {b.nickname ? `${b.nickname} — ${b.full_name}` : b.full_name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
 
             <div>
@@ -324,19 +331,18 @@ export default function NewAppointmentModal({
               >
                 Servicio a Realizar *
               </label>
-              <select
-                id="new_app_service"
-                value={serviceId}
-                onChange={(e) => setServiceId(e.target.value)}
-                required
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#090A0E] border border-white/[0.08] text-white text-xs focus:outline-none focus:border-amber-500 transition"
-              >
-                {services.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.name} — {formatPrice(Number(s.price))} ({s.duration_minutes} min)
-                  </option>
-                ))}
-              </select>
+              <Select value={serviceId || undefined} onValueChange={setServiceId}>
+                <SelectTrigger id="new_app_service" className="px-3.5 py-2.5 text-xs">
+                  <SelectValue placeholder="Seleccionar servicio..." />
+                </SelectTrigger>
+                <SelectContent>
+                  {services.map((s) => (
+                    <SelectItem key={s.id} value={s.id}>
+                      {s.name} — {formatPrice(Number(s.price))} ({s.duration_minutes} min)
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
           </div>
 
@@ -470,6 +476,7 @@ export default function NewAppointmentModal({
             </div>
           </div>
         </form>
+        </div>
       </div>
     </div>
   )

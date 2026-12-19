@@ -23,6 +23,13 @@ import {
   ChevronsLeft,
   ChevronsRight,
 } from 'lucide-react'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 
 export const dataTableFeatures = tableFeatures({
   rowSortingFeature,
@@ -83,21 +90,27 @@ export function PaginationBar({
           <strong className="text-white">{totalRows}</strong> {itemLabel}
         </span>
 
-        <label className="inline-flex items-center gap-1.5 text-neutral-400">
+        <div className="inline-flex items-center gap-1.5 text-neutral-400">
           <span>{sizeLabel}</span>
-          <select
-            aria-label={`Cantidad de ${itemLabel} por página`}
-            value={pageSize}
-            onChange={(e) => onPageSizeChange(Number(e.target.value))}
-            className="px-2 py-1 rounded-lg bg-[#0D0E15] border border-white/[0.1] text-white text-xs font-mono focus:outline-none focus:border-amber-500 cursor-pointer"
+          <Select
+            value={String(pageSize)}
+            onValueChange={(val) => onPageSizeChange(Number(val))}
           >
-            {pageSizeOptions.map((size) => (
-              <option key={size} value={size}>
-                {size}
-              </option>
-            ))}
-          </select>
-        </label>
+            <SelectTrigger
+              aria-label={`Cantidad de ${itemLabel} por página`}
+              className="w-auto min-w-[60px] px-2 py-1 rounded-lg bg-[#0D0E15] text-xs font-mono"
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent align="start">
+              {pageSizeOptions.map((size) => (
+                <SelectItem key={size} value={String(size)}>
+                  {size}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
       </div>
 
       <div className="flex items-center justify-between sm:justify-end gap-1.5">

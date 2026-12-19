@@ -225,8 +225,8 @@ export default function PosCatalog({
                   onClick={() => onAddService(svc)}
                   className={`relative p-3.5 rounded-2xl border transition flex flex-col justify-between text-left group cursor-pointer min-h-[124px] ${
                     isInCart
-                      ? 'border-amber-500/60 bg-amber-500/[0.06] shadow-lg shadow-amber-500/5'
-                      : 'bg-[#0D0E15] border-white/[0.08] hover:border-amber-500/45 hover:bg-[#12141E]'
+                      ? 'border-amber-500/60 bg-amber-500/[0.06] shadow-lg shadow-amber-500/5 light:bg-slate-50 light:border-slate-900 light:ring-1 light:ring-slate-900/10 light:shadow-sm'
+                      : 'bg-[#0D0E15] border-white/[0.08] hover:border-amber-500/45 hover:bg-[#12141E] light:bg-white light:border-slate-200 light:hover:bg-slate-50 light:hover:border-slate-400 light:hover:shadow-sm'
                   }`}
                 >
                   {/* Fila Superior: Icono + Badge de cantidad si está en carrito */}
@@ -272,7 +272,7 @@ export default function PosCatalog({
                       className={`w-7 h-7 rounded-lg flex items-center justify-center transition ${
                         isInCart
                           ? 'bg-amber-500 text-black'
-                          : 'bg-amber-500/10 group-hover:bg-amber-500 text-amber-400 group-hover:text-black'
+                          : 'bg-amber-500/10 group-hover:bg-amber-500 text-amber-400 group-hover:text-black light:group-hover:bg-slate-900 light:group-hover:text-white'
                       }`}
                     >
                       <Plus className="w-3.5 h-3.5" />
@@ -326,8 +326,8 @@ export default function PosCatalog({
                   isOut
                     ? 'bg-neutral-950/40 border-white/[0.04] opacity-40 cursor-not-allowed'
                     : isInCart
-                      ? 'border-amber-500/60 bg-amber-500/[0.06] shadow-lg shadow-amber-500/5 cursor-pointer'
-                      : 'bg-[#0D0E15] border-white/[0.08] hover:border-amber-500/45 hover:bg-[#12141E] cursor-pointer'
+                      ? 'border-amber-500/60 bg-amber-500/[0.06] shadow-lg shadow-amber-500/5 light:bg-slate-50 light:border-slate-900 light:ring-1 light:ring-slate-900/10 light:shadow-sm cursor-pointer'
+                      : 'bg-[#0D0E15] border-white/[0.08] hover:border-amber-500/45 hover:bg-[#12141E] light:bg-white light:border-slate-200 light:hover:bg-slate-50 light:hover:border-slate-400 light:hover:shadow-sm cursor-pointer'
                 }`}
               >
                 <div className="w-full space-y-2">
@@ -373,7 +373,7 @@ export default function PosCatalog({
                     className={`w-7 h-7 rounded-lg flex items-center justify-center transition ${
                       isInCart
                         ? 'bg-amber-500 text-black'
-                        : 'bg-amber-500/10 group-hover:bg-amber-500 text-amber-400 group-hover:text-black'
+                        : 'bg-amber-500/10 group-hover:bg-amber-500 text-amber-400 group-hover:text-black light:group-hover:bg-slate-900 light:group-hover:text-white'
                     }`}
                   >
                     <Plus className="w-3.5 h-3.5" />

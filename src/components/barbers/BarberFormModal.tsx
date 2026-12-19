@@ -228,9 +228,10 @@ export default function BarberFormModal({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-3xl bg-[#0D0E15] border border-white/[0.1] rounded-3xl p-6 sm:p-7 shadow-2xl relative max-h-[92vh] overflow-y-auto"
+        className="w-full max-w-3xl bg-[#0D0E15] border border-white/[0.1] rounded-3xl shadow-2xl relative max-h-[92vh] flex flex-col overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
+        <div className="flex-1 min-h-0 overflow-y-auto p-6 sm:p-7">
         {/* Cabecera */}
         <div className="flex items-center justify-between pb-4 border-b border-white/[0.08]">
           <div className="flex items-center gap-3">
@@ -397,10 +398,10 @@ export default function BarberFormModal({
               </div>
 
               {/* Vista previa en vivo estilo La Velada (5 cols) */}
-              <div className="sm:col-span-5 rounded-2xl bg-gradient-to-br from-[#161412] via-[#0B0C12] to-[#07080C] border border-amber-400/30 p-3 relative overflow-hidden flex flex-col justify-between min-h-[188px]">
+              <div className="sm:col-span-5 rounded-2xl bg-gradient-to-br from-[#161412] via-[#0B0C12] to-[#07080C] light:bg-gradient-to-br light:from-[#0F172A] light:via-[#162033] light:to-[#0B1120] border border-amber-400/30 light:border-slate-700/80 light:shadow-md p-3 relative overflow-hidden flex flex-col justify-between min-h-[188px]">
                 <div
                   aria-hidden="true"
-                  className="absolute inset-0 pointer-events-none"
+                  className="absolute inset-0 pointer-events-none light:hidden"
                   style={{
                     background:
                       'radial-gradient(circle at 35% 58%, rgba(245, 158, 11, 0.24), transparent 62%)',
@@ -408,21 +409,29 @@ export default function BarberFormModal({
                 />
                 <div
                   aria-hidden="true"
-                  className="absolute -left-6 top-0 bottom-0 w-24 pointer-events-none opacity-20 rotate-12 bg-gradient-to-r from-transparent via-amber-300/25 to-transparent"
+                  className="hidden light:block absolute inset-0 pointer-events-none"
+                  style={{
+                    background:
+                      'radial-gradient(circle at 35% 58%, rgba(226, 232, 240, 0.16), transparent 62%)',
+                  }}
+                />
+                <div
+                  aria-hidden="true"
+                  className="absolute -left-6 top-0 bottom-0 w-24 pointer-events-none opacity-20 rotate-12 bg-gradient-to-r from-transparent via-amber-300/25 light:via-white/15 to-transparent"
                 />
 
                 <div className="relative z-10 flex items-center justify-between gap-2">
-                  <span className="text-[9px] font-mono uppercase tracking-wider text-amber-300/90 inline-flex items-center gap-1">
+                  <span className="text-[9px] font-mono uppercase tracking-wider text-amber-300/90 light:text-slate-300 inline-flex items-center gap-1">
                     <Sparkles className="w-2.5 h-2.5" />
                     <span>Vista Cartelera</span>
                   </span>
                   <span
                     className={`px-2 py-0.5 rounded-full text-[9px] font-mono border ${
                       portraitUrl
-                        ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-300'
+                        ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-300 light:bg-emerald-950/75 light:border-emerald-400/40 light:text-emerald-200'
                         : avatarUrl
-                          ? 'bg-amber-500/15 border-amber-500/30 text-amber-300'
-                          : 'bg-white/[0.05] border-white/10 text-neutral-400'
+                          ? 'bg-amber-500/15 border-amber-500/30 text-amber-300 light:bg-white/10 light:border-white/20 light:text-slate-200'
+                          : 'bg-white/[0.05] border-white/10 text-neutral-400 light:bg-white/10 light:border-white/20 light:text-slate-300'
                     }`}
                   >
                     {portraitUrl ? 'Cartelera activa' : avatarUrl ? 'Respaldo: perfil' : 'Sin foto'}
@@ -433,7 +442,7 @@ export default function BarberFormModal({
                   <div className="relative w-24 h-28 shrink-0 flex items-end justify-center overflow-hidden">
                     <span
                       aria-hidden="true"
-                      className="absolute inset-0 flex items-center justify-center text-6xl font-black text-amber-500/10 select-none pointer-events-none"
+                      className="absolute inset-0 flex items-center justify-center text-6xl font-black text-amber-500/10 light:text-white/[0.06] select-none pointer-events-none"
                     >
                       {previewInitial}
                     </span>
@@ -450,20 +459,20 @@ export default function BarberFormModal({
                         }}
                       />
                     ) : (
-                      <div className="relative z-10 w-16 h-16 mb-3 rounded-full bg-amber-500/15 border border-amber-400/40 flex items-center justify-center text-2xl font-black text-amber-300">
+                      <div className="relative z-10 w-16 h-16 mb-3 rounded-full bg-amber-500/15 border border-amber-400/40 light:bg-white/10 light:border-white/25 flex items-center justify-center text-2xl font-black text-amber-300 light:text-white">
                         {previewInitial}
                       </div>
                     )}
                   </div>
 
                   <div className="flex-1 min-w-0 pb-2">
-                    <span className="text-[9px] font-mono uppercase tracking-widest text-amber-400/80 block truncate">
+                    <span className="text-[9px] font-mono uppercase tracking-widest text-amber-400/80 light:text-slate-300 block truncate">
                       {nickname ? `"${nickname}"` : 'Especialista'}
                     </span>
-                    <p className="text-sm font-black uppercase tracking-tight leading-tight bg-gradient-to-r from-[#FFF6DC] via-[#FDE68A] to-[#F59E0B] bg-clip-text text-transparent truncate">
+                    <p className="text-sm font-black uppercase tracking-tight leading-tight bg-gradient-to-r from-[#FFF6DC] via-[#FDE68A] to-[#F59E0B] bg-clip-text text-transparent light:bg-none light:text-white truncate">
                       {fullName || 'Nombre del Barbero'}
                     </p>
-                    <p className="text-[10px] text-neutral-400 mt-1 truncate">
+                    <p className="text-[10px] text-neutral-400 light:text-slate-300 mt-1 truncate">
                       {specialtiesText.split(',')[0]?.trim() || 'Corte & Estilo'}
                     </p>
                   </div>
@@ -646,8 +655,8 @@ export default function BarberFormModal({
                     onClick={() => toggleSpecialtyPreset(preset)}
                     className={`px-2.5 py-1 rounded-lg text-[11px] font-medium border transition cursor-pointer ${
                       active
-                        ? 'bg-amber-500/20 border-amber-500/40 text-amber-300 font-semibold'
-                        : 'bg-[#090A0E] border-white/[0.07] text-neutral-400 hover:text-white'
+                        ? 'bg-amber-500/20 border-amber-500/40 text-amber-300 font-semibold light:bg-slate-900 light:border-slate-900 light:text-white'
+                        : 'bg-[#090A0E] border-white/[0.07] text-neutral-400 hover:text-white light:bg-white light:border-slate-200 light:text-slate-600 light:hover:border-slate-300 light:hover:text-slate-900'
                     }`}
                   >
                     + {preset}
@@ -678,7 +687,7 @@ export default function BarberFormModal({
                   id="isMemberActiveCheck"
                   checked={isActive}
                   onChange={(e) => setIsActive(e.target.checked)}
-                  className="rounded bg-neutral-950 border-neutral-700 text-amber-500 focus:ring-amber-500 w-4 h-4 mt-1 cursor-pointer"
+                  className="rounded bg-neutral-950 border-neutral-700 text-amber-500 accent-amber-500 light:accent-slate-900 focus:ring-amber-500 w-4 h-4 mt-1 cursor-pointer"
                 />
               )}
               <div>
@@ -727,6 +736,7 @@ export default function BarberFormModal({
             </button>
           </div>
         </form>
+        </div>
       </div>
     </div>
   )

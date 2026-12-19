@@ -105,6 +105,9 @@ export default function ClientsClient({
     setClients((prev) =>
       prev.map((c) => (c.id === clientId ? { ...c, loyalty_points: newPoints } : c))
     )
+    setSelectedLoyaltyClient((prev) =>
+      prev && prev.id === clientId ? { ...prev, loyalty_points: newPoints } : prev
+    )
   }
 
   const handleDeletePrompt = useCallback((client: ClientWithPreferences) => {

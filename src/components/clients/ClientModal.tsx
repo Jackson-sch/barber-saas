@@ -76,9 +76,10 @@ export default function ClientModal({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-xl bg-[#0D0E15] border border-white/[0.1] rounded-3xl p-6 sm:p-7 shadow-2xl relative max-h-[92vh] overflow-y-auto"
+        className="w-full max-w-xl bg-[#0D0E15] border border-white/[0.1] rounded-3xl shadow-2xl relative max-h-[92vh] flex flex-col overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
+        <div className="flex-1 min-h-0 overflow-y-auto p-6 sm:p-7">
         <div className="flex items-center justify-between pb-4 border-b border-white/[0.08]">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/25 flex items-center justify-center text-amber-400 shrink-0">
@@ -212,6 +213,7 @@ export default function ClientModal({
             </button>
           </div>
         </form>
+        </div>
       </div>
     </div>
   )

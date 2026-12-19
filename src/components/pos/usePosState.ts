@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { createSaleAction, type CartItemInput } from '@/actions/pos'
 import type { PaymentMethodType } from './PosTicket'
 import type { SaleReceiptData } from './TicketReceiptModal'
+import type { ClientComboboxOption } from '@/components/ui/ClientCombobox'
 import type {
   Service,
   Product,
@@ -45,6 +46,7 @@ export function usePosState({
   // Cliente
   const [clientType, setClientType] = useState<'WALK_IN' | 'EXISTING'>('WALK_IN')
   const [selectedClientId, setSelectedClientId] = useState<string>('')
+  const [selectedClient, setSelectedClient] = useState<ClientComboboxOption | null>(null)
   const [clientName, setClientName] = useState('')
   const [clientPhone, setClientPhone] = useState('')
 
@@ -62,6 +64,11 @@ export function usePosState({
   const [error, setError] = useState<string | null>(null)
   const [isOpenShiftModalOpen, setIsOpenShiftModalOpen] = useState(false)
   const [completedReceipt, setCompletedReceipt] = useState<SaleReceiptData | null>(null)
+
+  function handleSelectClient(client: ClientComboboxOption | null) {
+    setSelectedClient(client)
+    setSelectedClientId(client?.id || '')
+  }
 
   // Handlers Fidelización
   function handleApplyLoyaltyReward(discountAmount: number, title: string) {
@@ -108,6 +115,23 @@ export function usePosState({
       }
       if (preloadAppointment.client_id) {
         setSelectedClientId(preloadAppointment.client_id)
+        const matched = clients.find((c) => c.id === preloadAppointment.client_id)
+        if (matched) {
+          setSelectedClient({
+            id: matched.id,
+            full_name: matched.full_name,
+            phone: matched.phone,
+            total_visits: matched.total_visits,
+            loyalty_points: matched.loyalty_points || 0,
+          })
+        } else if (preloadAppointment.client_name) {
+          setSelectedClient({
+            id: preloadAppointment.client_id,
+            full_name: preloadAppointment.client_name,
+            phone: preloadAppointment.client_phone || '',
+            loyalty_points: 0,
+          })
+        }
       }
     }
   }, [preloadAppointment, services])
@@ -265,7 +289,10 @@ export function usePosState({
       setError(res.error)
       setLoading(false)
     } else if (res?.saleId) {
-      const selectedClientObj = clients.find((c) => c.id === selectedClientId)
+      const selectedClientObj =
+        (selectedClient && selectedClient.id === selectedClientId ? selectedClient : null) ||
+        clients.find((c) => c.id === selectedClientId) ||
+        null
 
       let receiptLoyaltyInfo = null
       if (selectedClientObj && loyaltyProgram?.enabled) {
@@ -325,6 +352,7 @@ export function usePosState({
       setClientName('')
       setClientPhone('')
       setSelectedClientId('')
+      setSelectedClient(null)
       setClientType('WALK_IN')
       setDiscount('0')
       setTip('0')
@@ -341,6 +369,7 @@ export function usePosState({
     setClientName('')
     setClientPhone('')
     setSelectedClientId('')
+    setSelectedClient(null)
     setIsRedeemingLoyalty(false)
     setLoyaltyRewardTitle('')
     setCompletedReceipt(null)
@@ -355,6 +384,8 @@ export function usePosState({
     searchProduct, setSearchProduct,
     clientType, setClientType,
     selectedClientId, setSelectedClientId,
+    selectedClient,
+    handleSelectClient,
     clientName, setClientName,
     clientPhone, setClientPhone,
     isRedeemingLoyalty,

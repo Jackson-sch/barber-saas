@@ -110,7 +110,7 @@ export default function ClientHistoryModal({
         </div>
 
         {/* Content */}
-        <div className="p-5 overflow-y-auto space-y-5 flex-1">
+        <div className="p-5 overflow-y-auto space-y-5 flex-1 min-h-0">
           {loading ? (
             <div className="py-16 flex flex-col items-center justify-center text-center">
               <Loader2 className="w-8 h-8 text-amber-400 animate-spin mb-3" />
@@ -152,7 +152,7 @@ export default function ClientHistoryModal({
                     Barbero Frecuente
                   </span>
                   <span className="text-xs font-semibold text-white mt-1 block truncate">
-                    {historyData.stats.favoriteBarber || 'Varios'}
+                    {historyData.stats.favoriteBarber || 'Sin datos'}
                   </span>
                   <span className="text-[10px] text-neutral-400">Mayor preferencia</span>
                 </div>
@@ -187,7 +187,7 @@ export default function ClientHistoryModal({
                     <p className="text-xs text-neutral-400 font-medium">Este cliente aún no tiene citas registradas.</p>
                   </div>
                 ) : (
-                  <div className="space-y-2.5 max-h-[320px] overflow-y-auto pr-1">
+                  <div className="space-y-2.5">
                     {historyData.appointments.map((app) => {
                       const dateObj = new Date(app.startTime)
                       const dateFormatted = dateObj.toLocaleDateString('es-PE', {

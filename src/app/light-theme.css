@@ -71,15 +71,28 @@
     .bg-\[\#1A1D2B\],
     .bg-\[\#1D2030\],
     .bg-neutral-950,
+    .bg-neutral-950\/90,
+    .bg-neutral-950\/80,
+    .bg-neutral-950\/70,
     .bg-neutral-950\/60,
+    .bg-neutral-950\/50,
+    .bg-neutral-950\/40,
     .bg-neutral-900,
     .bg-neutral-900\/90,
     .bg-neutral-900\/60,
     .bg-neutral-900\/50,
+    .bg-neutral-900\/40,
+    .bg-neutral-900\/30,
     .bg-neutral-800,
+    .bg-neutral-800\/50,
+    .bg-neutral-800\/40,
     .bg-black\/50
   ) {
     background-color: #f8fafc;
+  }
+
+  html.light :where(.bg-neutral-700, .bg-neutral-800\/80) {
+    background-color: #f1f5f9;
   }
 
   html.light :where(
@@ -88,6 +101,14 @@
     .hover\:bg-neutral-700
   ):hover {
     background-color: #e2e8f0;
+  }
+
+  html.light :where(
+    .hover\:bg-\[\#12141E\],
+    .hover\:bg-\[\#1D2030\],
+    .hover\:bg-neutral-800\/40
+  ):hover {
+    background-color: #f8fafc;
   }
 
   /* ------------------------------------------------------------------------
@@ -109,15 +130,19 @@
   }
 
   html.light :where(
+    .hover\:bg-white\/\[0\.02\],
+    .hover\:bg-white\/\[0\.025\],
     .hover\:bg-white\/\[0\.03\],
     .hover\:bg-white\/\[0\.04\],
     .hover\:bg-white\/\[0\.05\],
     .hover\:bg-white\/\[0\.06\],
     .hover\:bg-white\/\[0\.08\],
+    .hover\:bg-white\/\[0\.09\],
     .hover\:bg-white\/\[0\.1\],
     .hover\:bg-white\/5,
     .hover\:bg-white\/10,
-    .hover\:bg-white\/15
+    .hover\:bg-white\/15,
+    .hover\:bg-white\/20
   ):hover {
     background-color: #f1f5f9;
   }
@@ -125,7 +150,7 @@
   /* ------------------------------------------------------------------------
      5. Modal Overlays
      ------------------------------------------------------------------------ */
-  html.light :where(.bg-black\/80, .bg-black\/70) {
+  html.light :where(.bg-black\/85, .bg-black\/80, .bg-black\/70) {
     background-color: rgba(15, 23, 42, 0.45);
   }
 
@@ -134,6 +159,7 @@
      ------------------------------------------------------------------------ */
   html.light :where(
     .border-white\/\[0\.08\],
+    .border-white\/\[0\.09\],
     .border-white\/8,
     .border-white\/10,
     .border-white\/\[0\.1\],
@@ -168,6 +194,17 @@
     .hover\:border-white\/30
   ):hover {
     border-color: #cbd5e1;
+  }
+
+  /* Keep native time/date picker icons dark in light mode */
+  html.light :where(.\[color-scheme\:dark\]) {
+    color-scheme: light;
+  }
+
+  /* Ensure OFF switches remain clearly visible against light surfaces */
+  html.light :where([role="switch"][aria-checked="false"]) {
+    background-color: #cbd5e1;
+    border-color: #94a3b8;
   }
 
   /* ------------------------------------------------------------------------
@@ -279,6 +316,17 @@
     .from-amber-400.to-amber-600
   ) :where(.text-black, .text-white, svg) {
     color: #ffffff;
+  }
+
+  html.light :where(
+    .bg-amber-500,
+    .bg-amber-400,
+    .from-amber-500.to-amber-400,
+    .from-amber-500.to-amber-300,
+    .from-amber-500.to-amber-700,
+    .from-amber-400.to-amber-600
+  ) :where(.text-black\/80, .text-black\/75, .text-black\/70) {
+    color: rgba(255, 255, 255, 0.82);
   }
 
   /* Tinted amber surfaces & pills */
@@ -437,20 +485,44 @@
   html.light :where(.bg-emerald-500\/10, .bg-emerald-500\/15) {
     background-color: #ecfdf5;
   }
+  html.light :where(
+    .from-emerald-950\/40,
+    .from-emerald-950\/30,
+    .from-emerald-950\/50
+  ) {
+    background-image: none;
+    background-color: #ecfdf5;
+  }
   html.light :where(.bg-emerald-500\/20) {
     background-color: #d1fae5;
   }
-  html.light :where(.hover\:bg-emerald-500\/20, .hover\:bg-emerald-500\/25):hover {
+  html.light :where(.hover\:bg-emerald-500\/15):hover {
+    background-color: #d1fae5;
+  }
+  html.light :where(.hover\:bg-emerald-500\/20, .hover\:bg-emerald-500\/25, .hover\:bg-emerald-500\/30):hover {
     background-color: #d1fae5;
   }
   html.light :where(.border-emerald-500\/20, .border-emerald-500\/25, .border-emerald-500\/30) {
     border-color: #a7f3d0;
   }
-  html.light :where(.text-emerald-400, .text-emerald-300) {
+  html.light :where(
+    .text-emerald-400,
+    .text-emerald-400\/80,
+    .text-emerald-300,
+    .text-emerald-300\/90,
+    .text-emerald-300\/70,
+    .text-emerald-200
+  ) {
     color: #047857;
   }
   html.light :where(.hover\:text-emerald-300):hover {
-    color: #047857;
+    color: #065f46;
+  }
+  html.light :where(.group):hover :where(
+    .group-hover\:text-emerald-200,
+    .group-hover\:text-emerald-300
+  ) {
+    color: #064e3b;
   }
 
   /* Red / Rose */
@@ -460,17 +532,36 @@
   html.light :where(.bg-red-500\/20) {
     background-color: #fee2e2;
   }
-  html.light :where(.hover\:bg-red-500\/20):hover {
+  html.light :where(.hover\:bg-red-500\/10):hover {
+    background-color: #fef2f2;
+  }
+  html.light :where(.hover\:bg-red-500\/15):hover {
+    background-color: #fee2e2;
+  }
+  html.light :where(.hover\:bg-red-500\/20, .hover\:bg-red-500\/25):hover {
     background-color: #fee2e2;
   }
   html.light :where(.border-red-500\/20, .border-red-500\/25, .border-red-500\/30) {
     border-color: #fecaca;
   }
-  html.light :where(.text-red-400, .text-red-300) {
+  html.light :where(.text-red-400, .text-red-400\/70, .text-red-300) {
     color: #dc2626;
   }
-  html.light :where(.hover\:text-red-300):hover {
-    color: #dc2626;
+  html.light :where(.hover\:text-red-300, .hover\:text-red-400):hover {
+    color: #b91c1c;
+  }
+
+  html.light :where(.bg-rose-500\/10, .bg-rose-500\/15) {
+    background-color: #fff1f2;
+  }
+  html.light :where(.hover\:bg-rose-500\/20, .hover\:bg-rose-500\/30):hover {
+    background-color: #ffe4e6;
+  }
+  html.light :where(.border-rose-500\/20, .border-rose-500\/30) {
+    border-color: #fecdd3;
+  }
+  html.light :where(.text-rose-400, .text-rose-300) {
+    color: #e11d48;
   }
 
   /* Blue */
@@ -499,11 +590,30 @@
   html.light :where(.bg-cyan-500\/10, .bg-cyan-500\/15) {
     background-color: #ecfeff;
   }
+  html.light :where(.hover\:bg-cyan-500\/25):hover {
+    background-color: #cffafe;
+  }
   html.light :where(.border-cyan-500\/20, .border-cyan-500\/30) {
     border-color: #a5f3fc;
   }
   html.light :where(.text-cyan-400, .text-cyan-300) {
     color: #0e7490;
+  }
+
+  /* Sky */
+  html.light :where(.bg-sky-500\/10, .bg-sky-500\/15) {
+    background-color: #f0f9ff;
+  }
+  html.light :where(.border-sky-500\/20, .border-sky-500\/30) {
+    border-color: #bae6fd;
+  }
+  html.light :where(.text-sky-400, .text-sky-300, .text-sky-300\/80) {
+    color: #0369a1;
+  }
+
+  /* Indigo */
+  html.light :where(.text-indigo-400) {
+    color: #4338ca;
   }
 
   /* ------------------------------------------------------------------------

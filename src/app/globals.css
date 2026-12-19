@@ -73,7 +73,7 @@ html.light ::selection {
 }
 
 ::-webkit-scrollbar-track {
-  background: #090a0e;
+  background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
@@ -86,7 +86,7 @@ html.light ::selection {
 }
 
 html.light ::-webkit-scrollbar-track {
-  background: #f4f6f9;
+  background: transparent;
 }
 
 html.light ::-webkit-scrollbar-thumb {

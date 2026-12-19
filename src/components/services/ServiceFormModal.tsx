@@ -3,6 +3,13 @@
 import { useState, useEffect } from 'react'
 import { X, Loader2, Scissors, Clock, Percent, Tag } from 'lucide-react'
 import { createServiceAction, updateServiceAction, type ServiceInput } from '@/actions/services'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 import type { Service, ServiceCategory } from '@/types/database.types'
 
 interface ServiceFormModalProps {
@@ -93,9 +100,10 @@ export default function ServiceFormModal({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-2xl bg-[#0D0E15] border border-white/[0.1] rounded-3xl p-6 sm:p-7 shadow-2xl relative max-h-[92vh] overflow-y-auto"
+        className="w-full max-w-2xl bg-[#0D0E15] border border-white/[0.1] rounded-3xl shadow-2xl relative max-h-[92vh] flex flex-col overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
+        <div className="flex-1 min-h-0 overflow-y-auto p-6 sm:p-7">
         <div className="flex items-center justify-between pb-4 border-b border-white/[0.08]">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/25 flex items-center justify-center text-amber-400 shrink-0">
@@ -157,20 +165,26 @@ export default function ServiceFormModal({
                 Categoría
               </label>
               <div className="relative">
-                <Tag className="w-4 h-4 text-neutral-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                <select
-                  id="service_category_select"
-                  value={categoryId}
-                  onChange={(e) => setCategoryId(e.target.value)}
-                  className="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-[#090A0E] border border-white/[0.08] text-white text-xs focus:outline-none focus:border-amber-500 transition"
+                <Tag className="w-4 h-4 text-neutral-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none z-10" />
+                <Select
+                  value={categoryId || '__none__'}
+                  onValueChange={(val) => setCategoryId(val === '__none__' ? '' : val)}
                 >
-                  <option value="">Sin Categoría</option>
-                  {categories.map((cat) => (
-                    <option key={cat.id} value={cat.id}>
-                      {cat.name}
-                    </option>
-                  ))}
-                </select>
+                  <SelectTrigger
+                    id="service_category_select"
+                    className="pl-10 pr-3.5 py-2.5 text-xs"
+                  >
+                    <SelectValue placeholder="Sin Categoría" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="__none__">Sin Categoría</SelectItem>
+                    {categories.map((cat) => (
+                      <SelectItem key={cat.id} value={cat.id}>
+                        {cat.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
             </div>
 
@@ -226,24 +240,27 @@ export default function ServiceFormModal({
                 </div>
               </div>
               <div className="relative">
-                <Clock className="w-4 h-4 text-neutral-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                <select
-                  id="service_duration_select"
-                  value={duration}
-                  onChange={(e) => setDuration(e.target.value)}
-                  className="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-[#090A0E] border border-white/[0.08] text-white text-xs font-mono focus:outline-none focus:border-amber-500 transition"
-                >
-                  <option value="15">15 min</option>
-                  <option value="20">20 min</option>
-                  <option value="30">30 min</option>
-                  <option value="40">40 min</option>
-                  <option value="45">45 min</option>
-                  <option value="50">50 min</option>
-                  <option value="60">60 min (1h)</option>
-                  <option value="75">75 min (1h 15m)</option>
-                  <option value="90">90 min (1h 30m)</option>
-                  <option value="120">120 min (2h)</option>
-                </select>
+                <Clock className="w-4 h-4 text-neutral-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none z-10" />
+                <Select value={duration} onValueChange={setDuration}>
+                  <SelectTrigger
+                    id="service_duration_select"
+                    className="pl-10 pr-3.5 py-2.5 text-xs font-mono"
+                  >
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="15">15 min</SelectItem>
+                    <SelectItem value="20">20 min</SelectItem>
+                    <SelectItem value="30">30 min</SelectItem>
+                    <SelectItem value="40">40 min</SelectItem>
+                    <SelectItem value="45">45 min</SelectItem>
+                    <SelectItem value="50">50 min</SelectItem>
+                    <SelectItem value="60">60 min (1h)</SelectItem>
+                    <SelectItem value="75">75 min (1h 15m)</SelectItem>
+                    <SelectItem value="90">90 min (1h 30m)</SelectItem>
+                    <SelectItem value="120">120 min (2h)</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
             </div>
 
@@ -344,6 +361,7 @@ export default function ServiceFormModal({
             </button>
           </div>
         </form>
+        </div>
       </div>
     </div>
   )

@@ -15,7 +15,7 @@ export function SystemFooter({ className = '' }: SystemFooterProps) {
 
   return (
     <footer
-      className={`border-t border-white/[0.06] bg-[#090A0E]/60 light:bg-white/80 light:border-slate-200 px-4 sm:px-6 md:px-8 py-4 relative z-10 ${className}`.trim()}
+      className={`border-t border-white/[0.06] bg-[#090A0E]/60 light:bg-white/80 light:border-slate-200 px-4 sm:px-6 md:px-8 py-4 relative ${className}`.trim()}
     >
       <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2.5 text-[11px] text-neutral-500 light:text-slate-500">
         {/* Marca & Versión */}

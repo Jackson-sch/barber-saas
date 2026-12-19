@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useMemo } from 'react'
 import {
   CreditCard,
   Scissors,
@@ -13,7 +13,6 @@ import {
   Award,
   Gift,
   CheckCircle2,
-  Search,
   User,
   UserCheck,
   Phone,
@@ -24,7 +23,14 @@ import {
   Receipt,
 } from 'lucide-react'
 import { formatPrice } from '@/lib/utils'
-import { searchGlobalClientsAction } from '@/actions/clients'
+import { ClientCombobox, type ClientComboboxOption } from '@/components/ui/ClientCombobox'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 import type { CartItemInput } from '@/actions/pos'
 import type { OrganizationMember, Client, CashShift, LoyaltyProgramSettings } from '@/types/database.types'
 
@@ -38,7 +44,8 @@ interface PosTicketProps {
   clientType: 'WALK_IN' | 'EXISTING'
   setClientType: (type: 'WALK_IN' | 'EXISTING') => void
   selectedClientId: string
-  setSelectedClientId: (id: string) => void
+  selectedClient?: ClientComboboxOption | null
+  onSelectClient: (client: ClientComboboxOption | null) => void
   clientName: string
   setClientName: (name: string) => void
   clientPhone: string
@@ -110,7 +117,8 @@ export default function PosTicket({
   clientType,
   setClientType,
   selectedClientId,
-  setSelectedClientId,
+  selectedClient,
+  onSelectClient,
   clientName,
   setClientName,
   clientPhone,
@@ -140,62 +148,7 @@ export default function PosTicket({
   onCheckout,
   onOpenShiftModal,
 }: PosTicketProps) {
-  const [clientQuery, setClientQuery] = useState('')
-  const [remoteClients, setRemoteClients] = useState<
-    Array<{ id: string; full_name: string; phone: string; loyalty_points: number }>
-  >([])
-  const [searchingClients, setSearchingClients] = useState(false)
-
-  useEffect(() => {
-    const q = clientQuery.trim()
-    if (clientType !== 'EXISTING' || q.length < 2) {
-      setRemoteClients([])
-      setSearchingClients(false)
-      return
-    }
-
-    let mounted = true
-    const timer = setTimeout(async () => {
-      setSearchingClients(true)
-      const res = await searchGlobalClientsAction(organizationId, q)
-      if (mounted) {
-        setRemoteClients(res.clients || [])
-        setSearchingClients(false)
-      }
-    }, 250)
-
-    return () => {
-      mounted = false
-      clearTimeout(timer)
-    }
-  }, [clientQuery, clientType, organizationId])
-
-  const mergedClients = useMemo(() => {
-    const map = new Map<
-      string,
-      { id: string; full_name: string; phone: string; loyalty_points: number }
-    >()
-    for (const c of clients) {
-      map.set(c.id, {
-        id: c.id,
-        full_name: c.full_name,
-        phone: c.phone,
-        loyalty_points: c.loyalty_points || 0,
-      })
-    }
-    for (const rc of remoteClients) {
-      map.set(rc.id, {
-        id: rc.id,
-        full_name: rc.full_name,
-        phone: rc.phone,
-        loyalty_points: rc.loyalty_points || 0,
-      })
-    }
-    return Array.from(map.values())
-  }, [clients, remoteClients])
-
-  const displayedClients =
-    clientQuery.trim().length >= 2 ? remoteClients : mergedClients
+  const [bulkBarberValue, setBulkBarberValue] = useState('')
 
   const totalItemsCount = cart.reduce((acc, it) => acc + it.quantity, 0)
   const barberMap = useMemo(() => new Map(barbers.map((b) => [b.id, b])), [barbers])
@@ -291,39 +244,14 @@ export default function PosTicket({
             </div>
           </div>
         ) : (
-          <div className="space-y-1.5">
-            <div className="relative">
-              <Search className="w-3.5 h-3.5 text-neutral-500 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <input
-                aria-label="Buscar cliente registrado por nombre o celular"
-                type="text"
-                placeholder="Buscar por nombre o celular..."
-                value={clientQuery}
-                onChange={(e) => setClientQuery(e.target.value)}
-                className="w-full pl-8 pr-8 py-1.5 rounded-xl bg-[#090A0E] border border-white/[0.08] text-white placeholder-neutral-500 text-xs focus:outline-none focus:border-amber-500 transition"
-              />
-              {searchingClients && (
-                <Loader2 className="w-3.5 h-3.5 text-amber-400 animate-spin absolute right-2.5 top-1/2 -translate-y-1/2" />
-              )}
-            </div>
-            <select
-              aria-label="Seleccionar cliente registrado"
-              value={selectedClientId}
-              onChange={(e) => setSelectedClientId(e.target.value)}
-              className="w-full px-2.5 py-1.5 rounded-xl bg-[#090A0E] border border-white/[0.08] text-white text-xs focus:outline-none focus:border-amber-500 transition"
-            >
-              <option value="">
-                {clientQuery.trim().length >= 2
-                  ? `${displayedClients.length} coincidencia(s) encontrada(s)...`
-                  : 'Seleccionar cliente...'}
-              </option>
-              {displayedClients.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.full_name} ({c.phone})
-                </option>
-              ))}
-            </select>
-          </div>
+          <ClientCombobox
+            organizationId={organizationId}
+            value={selectedClientId}
+            selectedClient={selectedClient}
+            initialClients={clients}
+            onSelect={onSelectClient}
+            placeholder="Buscar cliente por nombre o celular..."
+          />
         )}
 
         {/* Banner de Fidelización */}
@@ -331,7 +259,10 @@ export default function PosTicket({
           selectedClientId &&
           loyaltyProgram?.enabled &&
           (() => {
-            const clientObj = mergedClients.find((c) => c.id === selectedClientId)
+            const clientObj =
+              (selectedClient && selectedClient.id === selectedClientId ? selectedClient : null) ||
+              clients.find((c) => c.id === selectedClientId) ||
+              null
             if (!clientObj) return null
 
             const isPoints = loyaltyProgram.program_type === 'POINTS'
@@ -401,19 +332,27 @@ export default function PosTicket({
       {cart.length > 0 && barbers.length > 0 && onAssignBarberToAll && (
         <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#090A0E] border border-white/[0.06] text-[11px]">
           <span className="text-neutral-400 font-medium whitespace-nowrap">Barbero para todo:</span>
-          <select
-            aria-label="Asignar barbero a todos los ítems"
-            defaultValue=""
-            onChange={(e) => onAssignBarberToAll(e.target.value)}
-            className="bg-[#12141E] border border-white/[0.08] text-neutral-200 text-[11px] px-2 py-1 rounded-lg focus:outline-none focus:border-amber-500 max-w-[180px]"
+          <Select
+            value={bulkBarberValue || undefined}
+            onValueChange={(val) => {
+              onAssignBarberToAll(val)
+              setBulkBarberValue('')
+            }}
           >
-            <option value="">Elegir especialista...</option>
-            {barbers.map((b) => (
-              <option key={b.id} value={b.id}>
-                {b.nickname || b.full_name} ({b.commission_rate}%)
-              </option>
-            ))}
-          </select>
+            <SelectTrigger
+              aria-label="Asignar barbero a todos los ítems"
+              className="w-auto max-w-[190px] px-2.5 py-1 rounded-lg bg-[#12141E] text-[11px]"
+            >
+              <SelectValue placeholder="Elegir especialista..." />
+            </SelectTrigger>
+            <SelectContent align="end">
+              {barbers.map((b) => (
+                <SelectItem key={b.id} value={b.id}>
+                  {b.nickname || b.full_name} ({b.commission_rate}%)
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
       )}
 
@@ -513,19 +452,25 @@ export default function PosTicket({
                     </span>
                     <span>Atendido por:</span>
                   </div>
-                  <select
-                    aria-label="Seleccionar barbero para el ítem"
-                    value={item.barber_id || ''}
-                    onChange={(e) => onAssignBarber(idx, e.target.value)}
-                    className="bg-[#12141E] border border-white/[0.08] text-neutral-200 text-[11px] px-2 py-0.5 rounded-lg focus:outline-none focus:border-amber-500"
+                  <Select
+                    value={item.barber_id || '__none__'}
+                    onValueChange={(val) => onAssignBarber(idx, val === '__none__' ? '' : val)}
                   >
-                    <option value="">Sin barbero</option>
-                    {barbers.map((b) => (
-                      <option key={b.id} value={b.id}>
-                        {b.nickname || b.full_name} ({b.commission_rate}%)
-                      </option>
-                    ))}
-                  </select>
+                    <SelectTrigger
+                      aria-label="Seleccionar barbero para el ítem"
+                      className="w-auto max-w-[180px] px-2 py-0.5 rounded-lg bg-[#12141E] text-[11px]"
+                    >
+                      <SelectValue placeholder="Sin barbero" />
+                    </SelectTrigger>
+                    <SelectContent align="end">
+                      <SelectItem value="__none__">Sin barbero</SelectItem>
+                      {barbers.map((b) => (
+                        <SelectItem key={b.id} value={b.id}>
+                          {b.nickname || b.full_name} ({b.commission_rate}%)
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </div>
               </div>
             )

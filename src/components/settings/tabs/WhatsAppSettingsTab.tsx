@@ -124,21 +124,21 @@ export default function WhatsAppSettingsTab({
   return (
     <div className="space-y-6">
       {/* Banner de Aislamiento y Exclusividad en Base de Datos */}
-      <div className="p-4 rounded-2xl bg-gradient-to-r from-emerald-950/40 via-[#0e1017] to-neutral-900 border border-emerald-500/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-lg">
+      <div className="p-4 rounded-2xl bg-gradient-to-r from-emerald-950/40 via-[#0e1017] to-neutral-900 border border-emerald-500/20 light:bg-none light:bg-emerald-50 light:border-emerald-200 light:shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-lg">
         <div className="flex items-start gap-3">
-          <div className="p-2 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 shrink-0">
+          <div className="p-2 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 light:bg-emerald-100 light:text-emerald-700 light:border-emerald-200 shrink-0">
             <Database className="w-4 h-4" />
           </div>
           <div>
-            <h4 className="text-xs font-bold text-emerald-300">
+            <h4 className="text-xs font-bold text-emerald-300 light:text-emerald-900">
               Credenciales Aisladas y Guardadas en Base de Datos
             </h4>
-            <p className="text-[11px] text-neutral-400 mt-0.5">
-              Las claves de API, ID de teléfono y tokens son 100% privados y exclusivos para <span className="text-white font-semibold">{organizationName}</span>. Se almacenan de forma segura en PostgreSQL por organización (<code className="text-emerald-400 text-[10px]">organizations.settings</code>).
+            <p className="text-[11px] text-neutral-400 light:text-slate-700 mt-0.5">
+              Las claves de API, ID de teléfono y tokens son 100% privados y exclusivos para <span className="text-white light:text-slate-950 font-semibold">{organizationName}</span>. Se almacenan de forma segura en PostgreSQL por organización (<code className="text-emerald-400 light:text-emerald-800 light:bg-emerald-100/80 light:px-1 light:rounded text-[10px]">organizations.settings</code>).
             </p>
           </div>
         </div>
-        <span className="shrink-0 px-2.5 py-1 rounded-full text-[10px] font-mono font-bold uppercase bg-emerald-500/10 text-emerald-300 border border-emerald-500/30">
+        <span className="shrink-0 px-2.5 py-1 rounded-full text-[10px] font-mono font-bold uppercase bg-emerald-500/10 text-emerald-300 border border-emerald-500/30 light:bg-white light:text-emerald-800 light:border-emerald-200">
           Tenant ID: {organizationId.slice(0, 8)}...
         </span>
       </div>

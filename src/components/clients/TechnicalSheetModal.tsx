@@ -3,6 +3,13 @@
 import { useState, useEffect } from 'react'
 import { X, Loader2, Sparkles, Scissors, ShieldAlert, Heart, Check } from 'lucide-react'
 import { saveClientPreferencesAction, type ClientPreferencesInput } from '@/actions/clients'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 import type { Client, ClientPreference, OrganizationMember } from '@/types/database.types'
 
 interface TechnicalSheetModalProps {
@@ -119,8 +126,8 @@ export default function TechnicalSheetModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="w-full max-w-xl bg-neutral-900 border border-neutral-800 rounded-2xl p-6 shadow-2xl relative max-h-[90vh] overflow-y-auto">
-        <div className="flex items-center justify-between pb-4 border-b border-neutral-800 sticky top-0 bg-neutral-900 z-10">
+      <div className="w-full max-w-xl bg-neutral-900 border border-neutral-800 rounded-2xl shadow-2xl relative max-h-[90vh] flex flex-col overflow-hidden">
+        <div className="shrink-0 flex items-center justify-between px-6 pt-6 pb-4 border-b border-neutral-800 bg-neutral-900">
           <div className="flex items-center gap-2.5">
             <div className="w-9 h-9 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400">
               <Sparkles className="w-4 h-4" />
@@ -140,13 +147,14 @@ export default function TechnicalSheetModal({
           </button>
         </div>
 
+        <div className="flex-1 min-h-0 overflow-y-auto px-6 pb-6 pt-4 space-y-4">
         {error && (
-          <div className="mt-4 p-3 rounded-lg bg-red-500/10 border border-red-500/30 text-red-400 text-xs">
+          <div className="p-3 rounded-lg bg-red-500/10 border border-red-500/30 text-red-400 text-xs">
             {error}
           </div>
         )}
 
-        <form onSubmit={handleSave} className="mt-5 space-y-4">
+        <form onSubmit={handleSave} className="space-y-4">
           {/* Tipo de Degradado */}
           <div>
             <label htmlFor="field" className="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-2">
@@ -255,18 +263,22 @@ export default function TechnicalSheetModal({
                 Barbero Preferido
               </label>
             </div>
-            <select aria-label="select"
-              value={favoriteBarberId}
-              onChange={(e) => setFavoriteBarberId(e.target.value)}
-              className="w-full px-3 py-2 rounded-lg bg-neutral-950 border border-neutral-800 text-white text-xs focus:outline-none focus:border-amber-500 transition"
+            <Select
+              value={favoriteBarberId || '__none__'}
+              onValueChange={(val) => setFavoriteBarberId(val === '__none__' ? '' : val)}
             >
-              <option value="">Cualquier barbero disponible</option>
-              {barbers.map((b) => (
-                <option key={b.id} value={b.id}>
-                  {b.nickname ? `${b.nickname} (${b.full_name})` : b.full_name}
-                </option>
-              ))}
-            </select>
+              <SelectTrigger aria-label="Barbero Preferido" className="px-3 py-2 rounded-lg bg-neutral-950 border-neutral-800 text-xs">
+                <SelectValue placeholder="Cualquier barbero disponible" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="__none__">Cualquier barbero disponible</SelectItem>
+                {barbers.map((b) => (
+                  <SelectItem key={b.id} value={b.id}>
+                    {b.nickname ? `${b.nickname} (${b.full_name})` : b.full_name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
 
           <div className="flex items-center justify-end gap-3 pt-4 border-t border-neutral-800">
@@ -291,6 +303,7 @@ export default function TechnicalSheetModal({
             </button>
           </div>
         </form>
+        </div>
       </div>
     </div>
   )

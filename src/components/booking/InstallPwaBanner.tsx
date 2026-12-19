@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { Download, Share, PlusSquare, X, Smartphone } from 'lucide-react'
 
 interface BeforeInstallPromptEvent extends Event {
@@ -92,13 +93,15 @@ export default function InstallPwaBanner({
         <span>Instalar App</span>
       </button>
 
-      {showIosGuide && (
-        <div
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setShowIosGuide(false)
-          }}
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200"
-        >
+      {showIosGuide &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setShowIosGuide(false)
+            }}
+            className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200"
+          >
           <div className="w-full max-w-md bg-[#0D0E15] border border-white/[0.1] rounded-3xl p-6 shadow-2xl space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-white/[0.08]">
               <div className="flex items-center gap-3">
@@ -156,8 +159,9 @@ export default function InstallPwaBanner({
               Entendido
             </button>
           </div>
-        </div>
-      )}
+        </div>,
+          document.body
+        )}
     </>
   )
 }

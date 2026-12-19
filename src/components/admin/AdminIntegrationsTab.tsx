@@ -13,6 +13,13 @@ import {
   Lock,
 } from 'lucide-react'
 import { updatePlatformSecretsAction } from '@/actions/platform'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 import type { PlatformSecretsSafeView } from '@/lib/platform-secrets'
 
 interface AdminIntegrationsTabProps {
@@ -314,16 +321,19 @@ export default function AdminIntegrationsTab({ initialSecrets }: AdminIntegratio
               >
                 Proveedor
               </label>
-              <select
-                id="plat_email_provider"
+              <Select
                 value={emailProvider}
-                onChange={(e) => setEmailProvider(e.target.value as 'NONE' | 'RESEND' | 'SMTP')}
-                className="w-full px-3 py-2 rounded-xl bg-neutral-950 border border-white/[0.08] text-white text-xs focus:outline-none focus:border-amber-500"
+                onValueChange={(val) => setEmailProvider(val as 'NONE' | 'RESEND' | 'SMTP')}
               >
-                <option value="NONE">Desactivado</option>
-                <option value="RESEND">Resend (Recomendado)</option>
-                <option value="SMTP">SMTP Personalizado</option>
-              </select>
+                <SelectTrigger id="plat_email_provider" className="px-3 py-2 bg-neutral-950 text-xs">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="NONE">Desactivado</SelectItem>
+                  <SelectItem value="RESEND">Resend (Recomendado)</SelectItem>
+                  <SelectItem value="SMTP">SMTP Personalizado</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
 
             <div>
@@ -482,18 +492,21 @@ export default function AdminIntegrationsTab({ initialSecrets }: AdminIntegratio
               >
                 Motor WhatsApp
               </label>
-              <select
-                id="plat_wa_provider"
+              <Select
                 value={whatsappProvider}
-                onChange={(e) =>
-                  setWhatsappProvider(e.target.value as 'NONE' | 'META_CLOUD' | 'CUSTOM_GATEWAY')
+                onValueChange={(val) =>
+                  setWhatsappProvider(val as 'NONE' | 'META_CLOUD' | 'CUSTOM_GATEWAY')
                 }
-                className="w-full px-3 py-2 rounded-xl bg-neutral-950 border border-white/[0.08] text-white text-xs focus:outline-none focus:border-amber-500"
               >
-                <option value="NONE">Desactivado</option>
-                <option value="META_CLOUD">Meta Cloud API</option>
-                <option value="CUSTOM_GATEWAY">Gateway Propio (Evolution / WPP)</option>
-              </select>
+                <SelectTrigger id="plat_wa_provider" className="px-3 py-2 bg-neutral-950 text-xs">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="NONE">Desactivado</SelectItem>
+                  <SelectItem value="META_CLOUD">Meta Cloud API</SelectItem>
+                  <SelectItem value="CUSTOM_GATEWAY">Gateway Propio (Evolution / WPP)</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
 
             <div>
